@@ -1,0 +1,21 @@
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  margin-left: var(--navbar-item-gap-avatar);
+  border-radius: 50%;
+  background-color: var(--avatar-bg);
+  color: var(--avatar-color);
+  font-size: var(--avatar-font-size);
+  font-weight: var(--avatar-font-weight);
+  line-height: 1;
+}
+
+@media (max-width: 996px) {
+  .avatar {
+    display: none;
+  }
+}

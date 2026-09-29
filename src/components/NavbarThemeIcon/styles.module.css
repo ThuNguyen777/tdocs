@@ -1,0 +1,37 @@
+.themeIcon {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  margin-left: var(--navbar-item-gap-search);
+  color: var(--navbar-icon-color);
+}
+
+/* Last item (no avatar, issue 0013): keep the disc, not just the icon, clear of the navbar padding. */
+.themeIcon:last-child {
+  margin-right: calc((var(--navbar-icon-bg-size) - var(--navbar-icon-size)) / 2);
+}
+
+/* Pale disc behind the icon, centred on it; it overhangs the gaps without moving the icon box. */
+.themeIcon::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - var(--navbar-icon-bg-size) / 2);
+  left: calc(50% - var(--navbar-icon-bg-size) / 2);
+  z-index: -1;
+  width: var(--navbar-icon-bg-size);
+  height: var(--navbar-icon-bg-size);
+  border-radius: 50%;
+  background-color: var(--navbar-icon-bg);
+}
+
+.themeIcon svg {
+  width: var(--navbar-icon-size);
+  height: var(--navbar-icon-size);
+}
+
+@media (max-width: 996px) {
+  .themeIcon {
+    display: none;
+  }
+}

@@ -1,0 +1,73 @@
+/*
+ * Type sizes per screen width.
+ * Same NAMES as tokens.css; only the type-role sizes and line heights change, and only below a width.
+ *
+ * tokens.css holds the widest tier: the mockup values, which read right on a 2K screen (2560px wide).
+ * The same pixels look oversized on a Full HD monitor (fewer pixels per inch, the 1440px frame fills
+ * more of the screen), and more so on tablets and phones (user, 2026-09-17). Measured on the user's
+ * own screens: 2K 31.5" ≈ 93 px/inch, Full HD 27" ≈ 81 px/inch → 0.87, so headings step down ~13%.
+ *
+ * Tiers (viewport width, the same unit a media query reads):
+ *   ≥ 2200px   2K and wider — tokens.css, nothing here applies. 2K at 125% scaling (2048px) is NOT here: its pixels are as big as Full HD's
+ *   ≤ 2199px   Full HD, laptops, tablets in landscape — same layout as 2K
+ *   ≤  996px   tablet — Docusaurus switches to the drawer sidebar at this width
+ *   ≤  767px   phone
+ *
+ * Rules for this file (tests/responsive-type.test.mjs):
+ *   - only `html:root` rules inside these three media queries; `html:root` beats tokens.css's `:root` whatever the load order
+ *   - every block lists every role it changes in full, so a tier reads without looking at the tier above it
+ *   - values are var(--font-size-N) / var(--line-height-N) only, and never grow as the screen narrows
+ *   - small text, code and captions (14/12px) stay the same everywhere: smaller would hurt legibility
+ * Mirror: tokens-responsive.json (same folder). Edit both in the same change.
+ */
+
+@media (max-width: 2199px) {
+  html:root {
+    --type-h1-size: var(--font-size-40);            --type-h1-lh: var(--line-height-40);
+    --type-h2-size: var(--font-size-28);            --type-h2-lh: var(--line-height-28);
+    --type-h3-size: var(--font-size-20);            --type-h3-lh: var(--line-height-20);
+    --type-endpoint-size: var(--font-size-28);      --type-endpoint-lh: var(--line-height-28);
+    --type-panel-heading-size: var(--font-size-18); --type-panel-heading-lh: var(--line-height-18);
+    --type-callout-title-size: var(--font-size-18); --type-callout-title-lh: var(--line-height-18);
+    --type-section-label-size: var(--font-size-16); --type-section-label-lh: var(--line-height-16);
+    --type-wordmark-size: var(--font-size-20);      --type-wordmark-lh: var(--line-height-20);
+    --type-body-size: var(--font-size-15);          --type-body-lh: var(--line-height-15);
+    --type-callout-body-size: var(--font-size-16);  --type-callout-body-lh: var(--line-height-16);
+    --type-ui-size: var(--font-size-14);            --type-ui-lh: var(--line-height-14);
+    --type-badge-size: var(--font-size-16);         --type-badge-lh: var(--font-size-16);
+  }
+}
+
+@media (max-width: 996px) {
+  html:root {
+    --type-h1-size: var(--font-size-36);            --type-h1-lh: var(--line-height-36);
+    --type-h2-size: var(--font-size-26);            --type-h2-lh: var(--line-height-26);
+    --type-h3-size: var(--font-size-20);            --type-h3-lh: var(--line-height-20);
+    --type-endpoint-size: var(--font-size-26);      --type-endpoint-lh: var(--line-height-26);
+    --type-panel-heading-size: var(--font-size-18); --type-panel-heading-lh: var(--line-height-18);
+    --type-callout-title-size: var(--font-size-18); --type-callout-title-lh: var(--line-height-18);
+    --type-section-label-size: var(--font-size-16); --type-section-label-lh: var(--line-height-16);
+    --type-wordmark-size: var(--font-size-20);      --type-wordmark-lh: var(--line-height-20);
+    --type-body-size: var(--font-size-15);          --type-body-lh: var(--line-height-15);
+    --type-callout-body-size: var(--font-size-16);  --type-callout-body-lh: var(--line-height-16);
+    --type-ui-size: var(--font-size-14);            --type-ui-lh: var(--line-height-14);
+    --type-badge-size: var(--font-size-16);         --type-badge-lh: var(--font-size-16);
+  }
+}
+
+@media (max-width: 767px) {
+  html:root {
+    --type-h1-size: var(--font-size-30);            --type-h1-lh: var(--line-height-30);
+    --type-h2-size: var(--font-size-24);            --type-h2-lh: var(--line-height-24);
+    --type-h3-size: var(--font-size-18);            --type-h3-lh: var(--line-height-18);
+    --type-endpoint-size: var(--font-size-24);      --type-endpoint-lh: var(--line-height-24);
+    --type-panel-heading-size: var(--font-size-16); --type-panel-heading-lh: var(--line-height-16);
+    --type-callout-title-size: var(--font-size-16); --type-callout-title-lh: var(--line-height-16);
+    --type-section-label-size: var(--font-size-16); --type-section-label-lh: var(--line-height-16);
+    --type-wordmark-size: var(--font-size-20);      --type-wordmark-lh: var(--line-height-20);
+    --type-body-size: var(--font-size-15);          --type-body-lh: var(--line-height-15);
+    --type-callout-body-size: var(--font-size-15);  --type-callout-body-lh: var(--line-height-15);
+    --type-ui-size: var(--font-size-14);            --type-ui-lh: var(--line-height-14);
+    --type-badge-size: var(--font-size-14);         --type-badge-lh: var(--font-size-14);
+  }
+}

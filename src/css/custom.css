@@ -1,0 +1,66 @@
+/*
+ * Infima and theme variables mapped onto design tokens (issue 0004).
+ * Only assignments to var(--token) live here — no colour, no px. Values belong in tokens.css.
+ *
+ * Selector: `html:root` beats the theme's own `:root` declarations (e.g. --doc-sidebar-width) by
+ * specificity, and `html[data-theme='dark']:root` beats Infima's `html[data-theme='dark']` block,
+ * so the tokens win regardless of bundle order or the viewer's colour mode.
+ */
+html:root,
+html[data-theme='dark']:root {
+  /* colour */
+  --ifm-color-primary: var(--color-brand-600);
+  --ifm-color-primary-dark: var(--color-brand-700);
+  --ifm-color-primary-darker: var(--color-brand-700);
+  --ifm-color-primary-darkest: var(--color-brand-800);
+  --ifm-color-primary-light: var(--color-brand-500);
+  --ifm-color-primary-lighter: var(--color-brand-400);
+  --ifm-color-primary-lightest: var(--color-brand-300);
+  --ifm-background-color: var(--color-bg-app);
+  --ifm-background-surface-color: var(--color-bg-app);
+  --ifm-font-color-base: var(--color-text-body);
+  --ifm-color-content: var(--color-text-body);
+  --ifm-heading-color: var(--color-text-primary);
+  --ifm-menu-color-background-active: var(--sidebar-item-bg-active);
+  --ifm-toc-border-color: var(--toc-accent-color);
+
+  /* type */
+  --ifm-font-family-base: var(--font-sans);
+  --ifm-heading-font-family: var(--font-sans);
+  --ifm-font-family-monospace: var(--font-mono);
+  --ifm-font-size-base: 100%;
+  --ifm-line-height-base: var(--line-height-ratio-base);
+  --ifm-h1-font-size: var(--type-h1-size);
+  --ifm-h2-font-size: var(--type-h2-size);
+  --ifm-h3-font-size: var(--type-h3-size);
+  --ifm-heading-font-weight: var(--font-weight-extrabold);
+
+  /* shape and layout */
+  --ifm-global-radius: var(--radius-sm);
+  --ifm-navbar-height: var(--navbar-height);
+  --ifm-navbar-shadow: none;
+  --doc-sidebar-width: var(--sidebar-width-docs);
+
+  /* scrollbars (issue 0031) — layout-scrollbar.css draws them, but Infima reads these four on `.thin-scrollbar` */
+  --ifm-scrollbar-size: var(--scrollbar-size);
+  --ifm-scrollbar-track-background-color: var(--scrollbar-track);
+  --ifm-scrollbar-thumb-background-color: var(--scrollbar-thumb-idle);
+  --ifm-scrollbar-thumb-hover-background-color: var(--scrollbar-thumb-hover);
+}
+
+/*
+ * Infima re-declares the heading sizes on the headings themselves (`.markdown h1:first-child`, `.markdown > h2`,
+ * `.markdown > h3`, and again below 576px), so the :root mapping never reaches them. Without these, a page's
+ * section headings keep Infima's rem sizes and ignore tokens-responsive.css.
+ */
+html .markdown h1:first-child {
+  --ifm-h1-font-size: var(--type-h1-size);
+}
+
+html .markdown > h2 {
+  --ifm-h2-font-size: var(--type-h2-size);
+}
+
+html .markdown > h3 {
+  --ifm-h3-font-size: var(--type-h3-size);
+}

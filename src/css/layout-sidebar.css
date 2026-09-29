@@ -1,0 +1,264 @@
+/*
+ * Layout: docs sidebar (issue 0007). CSS only — every DocSidebar* / DocSidebarItem* component is Unsafe to swizzle.
+ * Only 0 and 1px literals.
+ */
+
+.theme-doc-sidebar-container {
+  --ifm-menu-color: var(--sidebar-item-color);
+  --ifm-menu-color-active: var(--sidebar-item-color-active);
+  --ifm-menu-color-background-active: var(--sidebar-item-bg-active);
+  --ifm-menu-color-background-hover: var(--sidebar-item-bg-hover);
+  border-right: 1px solid var(--color-border-soft);
+  background-color: var(--color-bg-sidebar);
+}
+
+@media (min-width: 997px) {
+  /*
+   * 24px in from the frame edge, 16px short of the sidebar edge → a 216px pill. The inner sidebar box is
+   * `--doc-sidebar-width` wide on its own (the container's 1px border does not narrow it).
+   * The theme reserves a scrollbar gutter here; the list fits the viewport, so it is dropped to keep 216.
+   */
+  .theme-doc-sidebar-container .menu {
+    padding: var(--space-24) var(--space-16) var(--space-24) var(--space-24);
+    scrollbar-gutter: auto;
+  }
+}
+
+/* ------------------------------------------------------------ group titles */
+
+.theme-doc-sidebar-item-category-level-1 + .theme-doc-sidebar-item-category-level-1 {
+  margin-top: var(--space-20);
+}
+
+/* Infima already clears the title link's own background (`background: none !important`); the row hover is ours to clear. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible:hover {
+  background: none;
+}
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link,
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link:hover {
+  padding: 0 var(--space-6);
+  cursor: default;
+  font-size: var(--type-section-label-size);
+  line-height: var(--type-section-label-lh);
+  font-weight: var(--type-section-label-weight);
+  color: var(--sidebar-group-color);
+}
+
+/* ------------------------------------------------------------------ items */
+
+.theme-doc-sidebar-item-category-level-1 > .menu__list {
+  margin-top: var(--space-8);
+  padding-left: 0;
+}
+
+.theme-doc-sidebar-item-link-level-2 {
+  margin-top: 0;
+}
+
+.theme-doc-sidebar-item-link-level-2:not(:first-child) {
+  margin-top: 0;
+}
+
+.theme-doc-sidebar-item-link-level-2 > .menu__link {
+  align-items: flex-start;
+  box-sizing: border-box;
+  gap: var(--sidebar-item-gap);
+  min-height: var(--sidebar-item-height);
+  /* the first text line is centred in a 36px row; a wrapped label grows downwards */
+  padding: calc((var(--sidebar-item-height) - var(--sidebar-item-line-height)) / 2) var(--sidebar-item-padding-x);
+  border-radius: var(--sidebar-item-radius);
+  font-size: var(--sidebar-item-font-size);
+  line-height: var(--sidebar-item-line-height);
+  font-weight: var(--type-ui-weight);
+}
+
+/* The icon: a mask over the link's own text colour, so it turns green with the active item.
+   The box is always there, so every label starts in the same column (issue 0026, Q1). Until an icon rule below sets
+   its file, the mask hides the whole box: an item with no icon class, or naming an icon that is not in the pack,
+   paints nothing instead of a filled square. */
+.theme-doc-sidebar-item-link-level-2 > .menu__link::before {
+  content: '';
+  flex: none;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+  /* centred on the first text line */
+  margin-top: calc((var(--sidebar-item-line-height) - var(--sidebar-icon-size)) / 2);
+  background-color: currentColor;
+  mask-image: linear-gradient(transparent, transparent);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+/* One rule per icon file, named after it: `.sidebar-icon--<file>` ↔ src/icons/<file>.svg */
+.sidebar-icon--home > .menu__link::before {
+  mask-image: url('../icons/home.svg');
+}
+
+.sidebar-icon--play-circle > .menu__link::before {
+  mask-image: url('../icons/play-circle.svg');
+}
+
+.sidebar-icon--download > .menu__link::before {
+  mask-image: url('../icons/download.svg');
+}
+
+.sidebar-icon--settings > .menu__link::before {
+  mask-image: url('../icons/settings.svg');
+}
+
+.sidebar-icon--server > .menu__link::before {
+  mask-image: url('../icons/server.svg');
+}
+
+.sidebar-icon--network > .menu__link::before {
+  mask-image: url('../icons/network.svg');
+}
+
+.sidebar-icon--cube > .menu__link::before {
+  mask-image: url('../icons/cube.svg');
+}
+
+.sidebar-icon--cloud > .menu__link::before {
+  mask-image: url('../icons/cloud.svg');
+}
+
+.sidebar-icon--shield > .menu__link::before {
+  mask-image: url('../icons/shield.svg');
+}
+
+.sidebar-icon--database > .menu__link::before {
+  mask-image: url('../icons/database.svg');
+}
+
+.sidebar-icon--table > .menu__link::before {
+  mask-image: url('../icons/table.svg');
+}
+
+.sidebar-icon--link > .menu__link::before {
+  mask-image: url('../icons/link.svg');
+}
+
+.sidebar-icon--file-text > .menu__link::before {
+  mask-image: url('../icons/file-text.svg');
+}
+
+.sidebar-icon--workflow > .menu__link::before {
+  mask-image: url('../icons/workflow.svg');
+}
+
+.sidebar-icon--flag > .menu__link::before {
+  mask-image: url('../icons/flag.svg');
+}
+
+/* The rest of the pack (issue 0026): any page can use any icon. Alphabetical. */
+
+.sidebar-icon--api > .menu__link::before {
+  mask-image: url('../icons/api.svg');
+}
+
+.sidebar-icon--arrow-right > .menu__link::before {
+  mask-image: url('../icons/arrow-right.svg');
+}
+
+.sidebar-icon--book-open > .menu__link::before {
+  mask-image: url('../icons/book-open.svg');
+}
+
+.sidebar-icon--check-circle > .menu__link::before {
+  mask-image: url('../icons/check-circle.svg');
+}
+
+.sidebar-icon--chevron-down > .menu__link::before {
+  mask-image: url('../icons/chevron-down.svg');
+}
+
+.sidebar-icon--chevron-right > .menu__link::before {
+  mask-image: url('../icons/chevron-right.svg');
+}
+
+.sidebar-icon--code > .menu__link::before {
+  mask-image: url('../icons/code.svg');
+}
+
+.sidebar-icon--copy > .menu__link::before {
+  mask-image: url('../icons/copy.svg');
+}
+
+.sidebar-icon--ellipsis > .menu__link::before {
+  mask-image: url('../icons/ellipsis.svg');
+}
+
+.sidebar-icon--external-link > .menu__link::before {
+  mask-image: url('../icons/external-link.svg');
+}
+
+.sidebar-icon--gamepad > .menu__link::before {
+  mask-image: url('../icons/gamepad.svg');
+}
+
+.sidebar-icon--github > .menu__link::before {
+  mask-image: url('../icons/github.svg');
+}
+
+.sidebar-icon--info > .menu__link::before {
+  mask-image: url('../icons/info.svg');
+}
+
+.sidebar-icon--key > .menu__link::before {
+  mask-image: url('../icons/key.svg');
+}
+
+.sidebar-icon--leaf > .menu__link::before {
+  mask-image: url('../icons/leaf.svg');
+}
+
+.sidebar-icon--lock > .menu__link::before {
+  mask-image: url('../icons/lock.svg');
+}
+
+.sidebar-icon--menu > .menu__link::before {
+  mask-image: url('../icons/menu.svg');
+}
+
+.sidebar-icon--minus > .menu__link::before {
+  mask-image: url('../icons/minus.svg');
+}
+
+.sidebar-icon--plus > .menu__link::before {
+  mask-image: url('../icons/plus.svg');
+}
+
+.sidebar-icon--search > .menu__link::before {
+  mask-image: url('../icons/search.svg');
+}
+
+.sidebar-icon--sun > .menu__link::before {
+  mask-image: url('../icons/sun.svg');
+}
+
+.sidebar-icon--trophy > .menu__link::before {
+  mask-image: url('../icons/trophy.svg');
+}
+
+.sidebar-icon--user > .menu__link::before {
+  mask-image: url('../icons/user.svg');
+}
+
+.sidebar-icon--users > .menu__link::before {
+  mask-image: url('../icons/users.svg');
+}
+
+.sidebar-icon--wallet > .menu__link::before {
+  mask-image: url('../icons/wallet.svg');
+}
+
+.sidebar-icon--websocket > .menu__link::before {
+  mask-image: url('../icons/websocket.svg');
+}
+
+.sidebar-icon--x > .menu__link::before {
+  mask-image: url('../icons/x.svg');
+}

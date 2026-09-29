@@ -1,0 +1,95 @@
+/* One-row footer (issue 0005). */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: var(--footer-height);
+  padding: 0 var(--space-24);
+  border-top: 1px solid var(--color-border-soft);
+  background-color: transparent;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.logo {
+  display: block;
+  width: var(--logo-size-footer);
+  height: var(--logo-size-footer);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-16);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.tagline {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  color: var(--color-text-secondary);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.link,
+.link:hover {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+}
+
+.icon {
+  display: flex;
+  color: var(--icon-color);
+}
+
+.icon svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.github {
+  margin-left: var(--space-28);
+}
+
+/* Mockup box gap GitHub → sun is ~35px; nearest step on the spacing scale. */
+.sun {
+  margin-left: var(--space-32);
+}
+
+/* Below the desktop breakpoint the row wraps instead of overflowing (story rule: natural stacking on small screens). */
+@media (max-width: 996px) {
+  .footer {
+    flex-wrap: wrap;
+    gap: var(--space-16);
+    height: auto;
+    padding: var(--space-16) var(--space-24);
+  }
+
+  .end,
+  .links {
+    flex-wrap: wrap;
+  }
+}

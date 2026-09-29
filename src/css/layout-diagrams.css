@@ -1,0 +1,86 @@
+/* Mermaid diagrams (issue 0028).
+   Mermaid writes its own colours into a <style> inside every SVG, scoped by that SVG's id (`#mermaid-svg-1234 .node
+   rect`), which outranks a plain site rule — measured 2026-09-18. So every colour here carries `!important`, and every
+   selector stays inside `.docusaurus-mermaid-container` so nothing else on the page is affected.
+   Colours come from the --diagram-* tokens, which follow the palette into dark mode on their own. */
+
+/* Centred in the content column; Mermaid's own inline max-width keeps a wide diagram inside it. */
+.docusaurus-mermaid-container svg {
+  display: block;
+  margin-inline: auto;
+}
+
+/* Boxes: flowchart and state nodes, ER entities, sequence actors. */
+.docusaurus-mermaid-container svg :is(rect.label-container, polygon.label-container, rect.actor) {
+  fill: var(--diagram-node-bg) !important;
+  stroke: var(--diagram-node-border) !important;
+}
+
+/* ER attribute rows alternate, so a long entity stays readable. */
+.docusaurus-mermaid-container svg g.row-rect-odd path {
+  fill: var(--diagram-node-bg) !important;
+}
+
+.docusaurus-mermaid-container svg g.row-rect-even path {
+  fill: var(--diagram-row-alt-bg) !important;
+}
+
+/* Labels: HTML ones carry a colour, SVG ones a fill. */
+.docusaurus-mermaid-container svg :is(span.nodeLabel, span.edgeLabel) {
+  color: var(--diagram-text) !important;
+}
+
+.docusaurus-mermaid-container svg :is(text.actor, text.messageText, text.noteText) {
+  fill: var(--diagram-text) !important;
+}
+
+/* The chip behind a label that sits on a line. Mermaid tints the group, the label and the paragraph inside it —
+   the innermost one is what shows, and it kept Mermaid's lavender until it was named here. */
+.docusaurus-mermaid-container svg :is(.labelBkg, g.edgeLabel, span.edgeLabel, .edgeLabel p) {
+  background-color: var(--diagram-label-bg) !important;
+}
+
+/* An ER entity is an outline with a title band and a divider, drawn as paths under its attribute rows. */
+.docusaurus-mermaid-container svg :is(g.outer-path path, g.label > rect) {
+  fill: var(--diagram-node-bg) !important;
+  stroke: var(--diagram-node-border) !important;
+}
+
+.docusaurus-mermaid-container svg g.divider path {
+  fill: var(--diagram-node-border) !important;
+  stroke: var(--diagram-node-border) !important;
+}
+
+/* Lines: flowchart edges, state transitions, ER relationships, sequence lifelines and messages. */
+.docusaurus-mermaid-container svg :is(.edgePaths path, path.transition, path.relationshipLine, line.actor-line, line.messageLine0, line.messageLine1) {
+  stroke: var(--diagram-line) !important;
+}
+
+/* Filled line ends: arrow heads and the start dot of a state diagram. */
+.docusaurus-mermaid-container svg :is(.arrowMarkerPath, circle.state-start, circle.state-end) {
+  fill: var(--diagram-line) !important;
+  stroke: var(--diagram-line) !important;
+}
+
+/* Sequence notes. */
+.docusaurus-mermaid-container svg rect.note {
+  fill: var(--diagram-note-bg) !important;
+  stroke: var(--diagram-note-border) !important;
+}
+
+/* Line ends live in <marker> elements: arrow heads are filled, ER crow's feet are drawn with strokes. */
+.docusaurus-mermaid-container svg marker :is(path, circle) {
+  stroke: var(--diagram-line) !important;
+}
+
+/* Filled ends keep their fill; a stick arrow head stays hollow (`fill="none"`). Mermaid fills the cross head from its
+   own stylesheet even though the attribute says none, so that one is named here. */
+.docusaurus-mermaid-container svg marker :is(path, circle):not([fill='none']),
+.docusaurus-mermaid-container svg marker[id$='-crosshead'] path {
+  fill: var(--diagram-line) !important;
+}
+
+/* "Zero" in an ER relationship is a hollow circle: keep it the colour of the page behind the line. */
+.docusaurus-mermaid-container svg marker.er circle {
+  fill: var(--diagram-label-bg) !important;
+}

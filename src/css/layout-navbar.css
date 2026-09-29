@@ -1,0 +1,80 @@
+/*
+ * Layout: navbar (issue 0006). CSS on Infima's stable class names only — Navbar, Navbar/Content and
+ * Navbar/Logo are Unsafe to swizzle. Values come from tokens; the only literals allowed are 0 and 1px.
+ */
+
+.navbar {
+  --ifm-navbar-padding-vertical: 0;
+  --ifm-navbar-padding-horizontal: var(--space-24);
+  --ifm-navbar-item-padding-vertical: 0;
+  --ifm-navbar-item-padding-horizontal: var(--space-20);
+  --ifm-navbar-link-color: var(--navbar-item-color);
+  --ifm-navbar-link-hover-color: var(--navbar-item-color-active);
+  border-bottom: 1px solid var(--navbar-border);
+  background-color: var(--navbar-bg);
+  backdrop-filter: blur(var(--navbar-blur));
+}
+
+.navbar__logo {
+  width: var(--logo-size-navbar);
+  height: var(--logo-size-navbar);
+  margin-right: var(--logo-gap);
+}
+
+.navbar__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.navbar__title {
+  font-size: var(--type-wordmark-size);
+  line-height: var(--type-wordmark-lh);
+  font-weight: var(--type-wordmark-weight);
+  color: var(--color-text-primary);
+}
+
+.navbar__link {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  font-weight: var(--type-small-weight);
+}
+
+@media (min-width: 997px) {
+  .navbar__inner {
+    height: 100%;
+  }
+
+  /*
+   * The links line up with the content column, not with the brand: the brand box spans exactly
+   * sidebar + content padding (minus the navbar's own padding), so a longer brand name truncates
+   * instead of pushing the links.
+   */
+  .navbar__brand {
+    flex: none;
+    width: calc(var(--sidebar-width-docs) + var(--layout-padding-content) - var(--ifm-navbar-padding-horizontal));
+    margin-right: 0;
+  }
+
+  .navbar__items:not(.navbar__items--right) .navbar__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+
+  /* Underline as wide as the label plus 1px each side, sitting on the navbar's bottom border. */
+  .navbar__items:not(.navbar__items--right) .navbar__link--active::after {
+    content: '';
+    position: absolute;
+    right: calc(var(--ifm-navbar-item-padding-horizontal) - 1px);
+    bottom: -1px;
+    left: calc(var(--ifm-navbar-item-padding-horizontal) - 1px);
+    border-bottom: var(--navbar-underline);
+  }
+
+  /* Right-hand items space themselves (search → sun → avatar), so Infima's item padding is removed there. */
+  .navbar__items--right {
+    --ifm-navbar-item-padding-horizontal: 0;
+  }
+}

@@ -1,0 +1,174 @@
+/*
+ * Layout: content column, breadcrumb, right rail (issue 0008).
+ * CSS on stable class names only (`docs-doc-page`, `theme-doc-*`, Infima grid). Only 0 and 1px literals.
+ *
+ * Two Infima/theme rules use `!important` inside their cascade layer, which unlayered site CSS cannot beat:
+ * the container's `padding-top--md` / `padding-bottom--lg` and the content column's `max-width: 75%`.
+ * They are side-stepped instead: the container stops generating a box (`display: contents`), and the
+ * column gets a `min-width`, which wins over a smaller `max-width` by definition.
+ */
+
+@media (min-width: 997px) {
+  .docs-doc-page main > .container {
+    display: contents;
+  }
+
+  .docs-doc-page main > .container > .row {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* ---------------------------------------------------------- content column */
+
+  .docs-doc-page main > .container > .row > .col:not(.col--3) {
+    min-width: 100%;
+    padding: var(--space-32) var(--layout-padding-content) var(--space-40);
+  }
+
+  .docs-doc-page main > .container > .row:has(> .col--3) > .col:not(.col--3) {
+    min-width: calc(100% - var(--right-rail-width));
+  }
+
+  /*
+   * Issue 0030: the app fills the window now, so on a wide screen this column is far wider than the text ever
+   * gets and everything piled up against its left edge. Centre it instead.
+   *
+   * On the children, not on `.theme-doc-markdown`: the breadcrumb, the article and the previous/next pair are
+   * separate blocks, so capping the markdown alone would leave the other two hanging off to the left.
+   * And `> *` rather than the wrapper's own class — Docusaurus builds that one from a CSS module, so its
+   * name carries a build hash and is not ours to name.
+   * Padding on the column still sets the smallest gap; these margins only take over once there is room to spare.
+   */
+  .docs-doc-page main > .container > .row > .col:not(.col--3) > * {
+    max-width: var(--content-max-width);
+    margin-inline: auto;
+  }
+
+  /* ------------------------------------------------------------- right rail */
+
+  /* No border on the column: it would run down through the illustration. The rail block draws it (TOC wrapper). */
+  .docs-doc-page main > .container > .row > .col--3 {
+    --ifm-col-width: var(--right-rail-width);
+    padding: var(--space-28) var(--space-24) var(--space-28) 0;
+  }
+
+  /* The wrapper around the TOC is the sticky block now (src/theme/DocItem/TOC/Desktop). When that block reaches its
+     screen-high limit, only the list shrinks and scrolls; the heading and "Related" keep their size. */
+  .theme-doc-toc-desktop {
+    position: static;
+    top: auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ breadcrumb */
+
+.theme-doc-breadcrumbs {
+  --ifm-breadcrumb-size-multiplier: 1;
+  --ifm-breadcrumb-padding-horizontal: 0;
+  --ifm-breadcrumb-padding-vertical: 0;
+  --ifm-breadcrumb-spacing: var(--space-10);
+  --ifm-breadcrumb-color-active: var(--color-text-secondary);
+  --ifm-breadcrumb-item-background-active: transparent;
+  margin-bottom: var(--space-12);
+}
+
+.theme-doc-breadcrumbs .breadcrumbs__item,
+.theme-doc-breadcrumbs .breadcrumbs__link {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+}
+
+.theme-doc-breadcrumbs .breadcrumbs__link {
+  color: var(--color-text-secondary);
+}
+
+.theme-doc-breadcrumbs .breadcrumbs__item:first-child .breadcrumbs__link {
+  color: var(--color-brand-800);
+}
+
+/* Infima draws the chevron black; the mockup's is as light as the idle labels. */
+.theme-doc-breadcrumbs .breadcrumbs__item:not(:last-child)::after {
+  opacity: 0.5;
+}
+
+/* -------------------------------------------------------------------- markdown */
+
+/* Lists, tables, admonitions and blockquotes inherit the body size from here; only <p> had it before, so they stayed 16px on every screen. */
+.theme-doc-markdown {
+  max-width: var(--content-max-width);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+}
+
+.theme-doc-markdown h1 {
+  line-height: var(--type-h1-lh);
+}
+
+.theme-doc-markdown h1:first-child {
+  margin-bottom: var(--space-8);
+}
+
+.theme-doc-markdown h2 {
+  line-height: var(--type-h2-lh);
+}
+
+.theme-doc-markdown h3 {
+  line-height: var(--type-h3-lh);
+  font-weight: var(--type-h3-weight);
+}
+
+/* Measured on the Introduction mockup (issue 0014): 24 above a section heading, 12 to the block under it. Infima: 40 / 20. */
+.theme-doc-markdown > h2 {
+  margin-top: var(--layout-gap-section);
+  margin-bottom: var(--space-12);
+}
+
+.theme-doc-markdown p {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-body);
+}
+
+/* ------------------------------------------------------------ previous / next */
+
+/* Infima leaves these cards transparent, so at the bottom of the page the illustration showed straight through them. */
+.pagination-nav__link {
+  border: var(--card-border);
+  background-color: var(--card-bg);
+}
+
+/* Unlayered, the border above would also beat Infima's hover colour; hover matches the linked content cards. */
+.pagination-nav__link:hover {
+  border: var(--card-border-hover);
+}
+
+/* ------------------------------------------------------------ "On this page" */
+
+.theme-doc-toc-desktop .table-of-contents {
+  margin: 0;
+  padding: 0;
+  border-left: var(--toc-accent-width) solid var(--toc-accent-color);
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-lh);
+}
+
+.theme-doc-toc-desktop .table-of-contents li {
+  margin: 0;
+  padding-left: var(--space-16);
+}
+
+.theme-doc-toc-desktop .table-of-contents li + li {
+  margin-top: var(--toc-item-gap);
+}
+
+/*
+ * The mockup marks no item as the one being read (issue 0008, rule L1). One rule is enough: Infima's
+ * hover/active colours live in a cascade layer, and this unlayered rule beats them whatever the selector.
+ */
+.theme-doc-toc-desktop .table-of-contents__link {
+  color: var(--toc-item-color);
+}

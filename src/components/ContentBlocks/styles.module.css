@@ -1,0 +1,276 @@
+/*
+ * MDX content blocks (issue 0014). Sizes measured on the Introduction mockup.
+ * Only 0, 1px and -1px literals. Rules that must beat `.theme-doc-markdown p / ol / li` use two classes.
+ */
+
+/* ------------------------------------------------------------ hidden heading */
+
+/* The wrapper leaves the layout (no flex gap, no height); the heading is clipped to 1px on the block's corner. */
+.visuallyHidden {
+  display: contents;
+}
+
+div.visuallyHidden > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The heading's "#" link would be a focus stop nobody can see. */
+div.visuallyHidden :global(.hash-link) {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ callout */
+
+.callout {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--callout-icon-gap);
+  margin: var(--layout-gap-section) 0;
+  padding: var(--callout-padding);
+  border: var(--callout-border);
+  border-radius: var(--callout-radius);
+  background-color: var(--callout-bg);
+  color: var(--callout-color);
+}
+
+.calloutIcon {
+  flex: none;
+  width: var(--callout-icon-size);
+  height: var(--callout-icon-size);
+  color: var(--callout-icon-color);
+}
+
+.calloutText {
+  min-width: 0;
+}
+
+.calloutTitle {
+  color: var(--callout-title-color);
+  font-size: var(--type-callout-title-size);
+  line-height: var(--type-callout-title-lh);
+  font-weight: var(--type-callout-title-weight);
+}
+
+.callout .calloutBody,
+.callout .calloutBody p {
+  margin: 0;
+  color: var(--callout-color);
+  font-size: var(--type-callout-body-size);
+  line-height: var(--type-callout-body-lh);
+  font-weight: var(--type-callout-body-weight);
+}
+
+.callout .calloutBody p + p {
+  margin-top: var(--space-8);
+}
+
+/* -------------------------------------------------------------------- cards */
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--card-grid-gap);
+  margin: 0 0 var(--layout-gap-section);
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--card-icon-gap);
+  padding: var(--card-padding-block) var(--layout-padding-card);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  background-color: var(--card-bg);
+  box-shadow: var(--card-shadow);
+  color: var(--card-title-color);
+}
+
+.cardLink:hover {
+  border: var(--card-border-hover);
+  color: var(--card-title-color);
+  text-decoration: none;
+}
+
+.card:focus-visible,
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cardIcon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-icon-size);
+  height: var(--card-icon-size);
+  border-radius: var(--card-icon-radius);
+  background-color: var(--card-icon-bg);
+  color: var(--card-icon-color);
+}
+
+.cardIcon svg {
+  width: var(--card-icon-glyph-size);
+  height: var(--card-icon-glyph-size);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-title-gap);
+  min-width: 0;
+}
+
+.cardTitle {
+  color: var(--card-title-color);
+  font-size: var(--type-section-label-size);
+  line-height: var(--type-section-label-lh);
+  font-weight: var(--type-section-label-weight);
+}
+
+.card .cardDescription,
+.card .cardDescription p {
+  margin: 0;
+  color: var(--card-description-color);
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-lh);
+  font-weight: var(--font-weight-regular);
+}
+
+/* -------------------------------------------------------------------- steps */
+
+.steps.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-gap);
+  margin: 0 0 var(--space-16);
+  padding: 0;
+  list-style: none;
+}
+
+.steps .step {
+  display: flex;
+  align-items: center;
+  gap: var(--step-text-gap);
+  margin: 0;
+}
+
+.stepNumber {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--step-circle-size);
+  height: var(--step-circle-size);
+  border-radius: 50%;
+  background-color: var(--step-circle-bg);
+  color: var(--step-circle-color);
+  font-size: var(--step-number-size);
+  line-height: 1;
+  font-weight: var(--step-number-weight);
+}
+
+.stepText {
+  min-width: 0;
+}
+
+.stepTitle {
+  color: var(--step-title-color);
+  font-size: var(--type-section-label-size);
+  line-height: var(--type-section-label-lh);
+  font-weight: var(--type-section-label-weight);
+}
+
+.step .stepDescription,
+.step .stepDescription p {
+  margin: 0;
+  color: var(--step-description-color);
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-lh);
+  font-weight: var(--font-weight-regular);
+}
+
+/* ------------------------------------------------------------------ buttons */
+
+.buttonRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--btn-gap);
+  margin: 0 0 var(--layout-gap-section);
+}
+
+/* The 1px border is inside the height and the padding, as on the mockup. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--btn-icon-gap);
+  box-sizing: border-box;
+  height: var(--btn-height);
+  padding: 0 calc(var(--btn-padding-x) - 1px);
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-font-size);
+  line-height: var(--line-height-16);
+  font-weight: var(--btn-font-weight);
+  white-space: nowrap;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.primary,
+.primary:hover {
+  color: var(--btn-primary-color);
+}
+
+.primary {
+  background-color: var(--btn-primary-bg);
+}
+
+.primary:hover {
+  background-color: var(--btn-primary-bg-hover);
+}
+
+.secondary,
+.secondary:hover {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-color);
+}
+
+.secondary {
+  border: var(--btn-secondary-border);
+}
+
+.secondary:hover {
+  border: var(--btn-secondary-border-hover);
+}
+
+.iconLeading {
+  flex: none;
+  width: var(--btn-icon-size-leading);
+  height: var(--btn-icon-size-leading);
+}
+
+.iconTrailing {
+  flex: none;
+  width: var(--btn-icon-size-trailing);
+  height: var(--btn-icon-size-trailing);
+}
+
+@media (max-width: 996px) {
+  .cardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

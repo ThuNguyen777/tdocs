@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="Pine Docs logo mark">
+  <defs>
+    <linearGradient id="treeTop" x1="32" y1="7" x2="32" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#65C98B"/>
+      <stop offset="1" stop-color="#4FB57A"/>
+    </linearGradient>
+    <linearGradient id="treeMid" x1="32" y1="18" x2="32" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#45AE70"/>
+      <stop offset="1" stop-color="#2F9E62"/>
+    </linearGradient>
+    <linearGradient id="treeLow" x1="32" y1="31" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F9E62"/>
+      <stop offset="1" stop-color="#237B4D"/>
+    </linearGradient>
+  </defs>
+  <rect x="28.5" y="45" width="7" height="12" rx="2.3" fill="#1A5D3A"/>
+  <path d="M32 6.5C31.5 6.5 31.1 6.8 30.8 7.3L20.3 24.6C19.7 25.5 20.4 26.7 21.5 26.7H42.5C43.6 26.7 44.3 25.5 43.7 24.6L33.2 7.3C32.9 6.8 32.5 6.5 32 6.5Z" fill="url(#treeTop)"/>
+  <path d="M32 17.3C31.5 17.3 31 17.6 30.7 18.1L17.3 39.6C16.7 40.6 17.4 41.9 18.6 41.9H45.4C46.6 41.9 47.3 40.6 46.7 39.6L33.3 18.1C33 17.6 32.5 17.3 32 17.3Z" fill="url(#treeMid)"/>
+  <path d="M32 30C31.5 30 31 30.3 30.7 30.8L14.8 54.2C14.1 55.2 14.8 56.7 16.1 56.7H47.9C49.2 56.7 49.9 55.2 49.2 54.2L33.3 30.8C33 30.3 32.5 30 32 30Z" fill="url(#treeLow)"/>
+</svg>

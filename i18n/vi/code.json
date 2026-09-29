@@ -1,0 +1,38 @@
+{
+  "theme.SearchBar.label": {
+    "message": "Tìm trong tài liệu…",
+    "description": "Placeholder and ARIA label of the navbar search box (issue 0010)"
+  },
+  "theme.colorMode.switchToDark": {
+    "message": "Chuyển sang giao diện tối",
+    "description": "Label of the sun button while the site is light"
+  },
+  "theme.colorMode.switchToLight": {
+    "message": "Chuyển sang giao diện sáng",
+    "description": "Label of the sun button while the site is dark"
+  },
+  "theme.docs.breadcrumbs.docs": {
+    "message": "Tài liệu",
+    "description": "Text of the first breadcrumb, linking to the docs home"
+  },
+  "theme.docs.related.title": {
+    "message": "Liên quan",
+    "description": "Heading of the related links in the right rail"
+  },
+  "theme.docs.toc.title": {
+    "message": "Trên trang này",
+    "description": "Heading above the table of contents in the right rail"
+  },
+  "theme.footer.github": {
+    "message": "GitHub",
+    "description": "ARIA label of the footer GitHub link"
+  },
+  "theme.footer.navAriaLabel": {
+    "message": "Chân trang",
+    "description": "ARIA label of the footer link list"
+  },
+  "theme.scalarApiReference.loadFailed": {
+    "message": "Không tải được tài liệu API.",
+    "description": "Shown on the API page when the self-hosted Scalar script fails to load"
+  }
+}

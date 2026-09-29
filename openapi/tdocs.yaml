@@ -1,0 +1,186 @@
+# Sample API for the template's API reference page (issue 0015). Groups, parameters and example values are taken
+# from the API mockup; the service itself does not exist.
+# A project adopting the template replaces this file with its own document.
+openapi: 3.1.0
+info:
+  title: TDocs API
+  version: v1
+  description: |
+    Build games and wallets on top of TDocs.
+
+    ## Authentication
+
+    Send your API key in the `Authorization` header: `Authorization: Bearer YOUR_API_KEY`.
+
+    ## Rate Limits
+
+    Each API key may send 600 requests per minute. Exceeding the limit returns `429 Too Many Requests`.
+servers:
+  - url: https://api.tdocs.co
+security:
+  - bearerAuth: []
+tags:
+  - name: Users
+  - name: Wallet
+  - name: WebSocket
+
+paths:
+  /users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: List users
+      description: Retrieve a list of users from the system.
+      parameters:
+        - name: page
+          in: query
+          required: false
+          description: Page number
+          schema: {type: integer, default: 1}
+        - name: limit
+          in: query
+          required: false
+          description: Number of items per page
+          schema: {type: integer, default: 20}
+        - name: status
+          in: query
+          required: false
+          description: Filter by user status
+          schema: {type: string, enum: [active, banned, pending]}
+        - name: search
+          in: query
+          required: false
+          description: Search by username or email
+          schema: {type: string}
+      responses:
+        '200':
+          description: A list of users
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserList'}
+              example:
+                data:
+                  - id: usr_123456
+                    username: john_doe
+                    email: john@example.com
+                    status: active
+                    created_at: '2024-01-15T10:30:00Z'
+                meta: {page: 1, limit: 20, total: 142}
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Create user
+      description: Create a new user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UserInput'}
+      responses:
+        '201':
+          description: The created user
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: User ID
+        schema: {type: string, example: usr_123456}
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get user
+      description: Retrieve a single user.
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+        '404': {description: User not found}
+    patch:
+      tags: [Users]
+      operationId: updateUser
+      summary: Update user
+      description: Update a user's username, email or status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UserInput'}
+      responses:
+        '200':
+          description: The updated user
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+    delete:
+      tags: [Users]
+      operationId: deleteUser
+      summary: Delete user
+      description: Delete a user.
+      responses:
+        '204': {description: User deleted}
+
+  /wallet:
+    get:
+      tags: [Wallet]
+      operationId: getWallet
+      summary: Get wallet
+      responses:
+        '200': {description: The wallet balance}
+
+  /wallet/transactions:
+    get:
+      tags: [Wallet]
+      operationId: listTransactions
+      summary: List transactions
+      responses:
+        '200': {description: A list of wallet transactions}
+
+  /ws/token:
+    post:
+      tags: [WebSocket]
+      operationId: createWebSocketToken
+      summary: Create WebSocket token
+      description: Issue a short-lived token for connecting to the real-time event feed.
+      responses:
+        '201': {description: A WebSocket connection token}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    User:
+      type: object
+      properties:
+        id: {type: string, example: usr_123456}
+        username: {type: string, example: john_doe}
+        email: {type: string, format: email, example: john@example.com}
+        status: {type: string, enum: [active, banned, pending], example: active}
+        created_at: {type: string, format: date-time, example: '2024-01-15T10:30:00Z'}
+    UserInput:
+      type: object
+      required: [username, email]
+      properties:
+        username: {type: string}
+        email: {type: string, format: email}
+        status: {type: string, enum: [active, banned, pending]}
+    UserList:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/User'}
+        meta:
+          type: object
+          properties:
+            page: {type: integer}
+            limit: {type: integer}
+            total: {type: integer}

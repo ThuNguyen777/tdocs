@@ -1,0 +1,413 @@
+---
+title: Configuration
+description: Every setting a TDocs service reads, where it comes from, and how to override it per environment.
+# MOCK CONTENT (2026-09-17): a deliberately long page to see how the template handles long docs —
+# a long right rail, wide tables, long code lines, admonitions, tabs, nested lists. Not real product documentation.
+related:
+  - label: Environment
+    to: /docs/getting-started/environment
+    icon: server
+  - label: Security
+    to: /docs/architecture/security
+    icon: shield
+  - label: Deployment
+    to: /docs/architecture/deployment
+    icon: cloud
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Configuration
+
+TDocs services read their settings from a configuration file, environment variables and command-line flags. This page lists every option, the order in which sources override each other, and the defaults that apply when nothing is set.
+
+<Callout icon="settings" title="Start from the defaults">
+
+A fresh installation runs with no configuration at all. Only set what differs from the defaults below — a short file is easier to review and safer to copy between environments.
+
+</Callout>
+
+## Configuration sources
+
+Settings are resolved once, when the service starts. When the same option is set in more than one place, the source higher in this list wins:
+
+1. Command-line flags, for example `--server.port=8080`.
+2. Environment variables prefixed with `TDOCS_`, for example `TDOCS_SERVER_PORT`.
+3. The configuration file given by `--config`, or `tdocs.config.yaml` in the working directory.
+4. The built-in defaults listed in the tables on this page.
+
+:::info
+
+Changing a setting requires a restart. Services do not watch the configuration file, so a running instance keeps the values it started with until it is replaced.
+
+:::
+
+### Naming rules
+
+Every option has one canonical dotted name. The environment variable and the flag are derived from it:
+
+| Form | Rule | Example |
+| --- | --- | --- |
+| Dotted name | lower camel case, dot-separated groups | `database.pool.maxConnections` |
+| Environment variable | `TDOCS_` + upper snake case, dots become underscores | `TDOCS_DATABASE_POOL_MAX_CONNECTIONS` |
+| Command-line flag | `--` + dotted name | `--database.pool.maxConnections=40` |
+
+### Value types
+
+- **Strings** are taken as written. Quote them in YAML when they contain `:` or start with `*`.
+- **Durations** accept `ms`, `s`, `m` and `h` suffixes: `250ms`, `30s`, `5m`.
+- **Sizes** accept `KB`, `MB` and `GB`: `512KB`, `16MB`.
+- **Lists** are comma-separated in environment variables and flags, and YAML sequences in the file.
+  - Whitespace around each item is trimmed.
+  - An empty value (`TDOCS_CORS_ORIGINS=`) means an empty list, not the default.
+- **Booleans** accept `true` and `false` only. `yes`, `1` and `on` are rejected at start-up so a typo never silently disables a feature.
+
+## Configuration file
+
+### File location
+
+The service looks for the file in this order and stops at the first one it finds:
+
+| Order | Path | Typical use |
+| --- | --- | --- |
+| 1 | The path given by `--config` | CI jobs and containers |
+| 2 | `./tdocs.config.yaml` | Local development |
+| 3 | `/etc/tdocs/config.yaml` | Virtual machines and bare-metal hosts |
+
+### Full example
+
+The file below sets every group once. Lines 4–6 and 21–24 are the ones most installations change.
+
+```yaml title="tdocs.config.yaml" showLineNumbers {4-6,21-24}
+# TDocs service configuration — values shown are the defaults unless marked "changed".
+server:
+  host: 0.0.0.0
+  port: 8080                     # changed: the platform team reserves 8000–8079
+  publicUrl: https://api.tdocs.example.com
+  trustProxy: true               # changed: we run behind the load balancer
+  requestTimeout: 30s
+  shutdownGracePeriod: 20s
+  cors:
+    origins:
+      - https://app.tdocs.example.com
+      - https://admin.tdocs.example.com
+    allowCredentials: true
+
+database:
+  url: postgres://tdocs:${DB_PASSWORD}@db.internal.tdocs.example.com:5432/tdocs?sslmode=verify-full&application_name=tdocs-api
+  pool:
+    minConnections: 4
+    maxConnections: 40
+    idleTimeout: 5m
+  migrations:
+    runOnStart: false            # changed: migrations run as a separate release step
+    lockTimeout: 60s
+    directory: ./migrations
+
+cache:
+  redisUrl: rediss://cache.internal.tdocs.example.com:6380/0
+  defaultTtl: 30s
+  keyPrefix: "tdocs:"
+
+realtime:
+  websocket:
+    path: /ws
+    heartbeatInterval: 15s
+    maxConnectionsPerUser: 5
+    maxMessageSize: 64KB
+
+auth:
+  jwt:
+    issuer: https://auth.tdocs.example.com
+    audience: tdocs-api
+    accessTokenTtl: 15m
+    refreshTokenTtl: 30d
+  apiKeys:
+    enabled: true
+    headerName: X-TDocs-Key
+
+rateLimit:
+  enabled: true
+  windowSize: 1m
+  defaultLimit: 600
+  burst: 50
+
+logging:
+  level: info
+  format: json
+  redact:
+    - password
+    - authorization
+    - x-tdocs-key
+```
+
+### Validating a file
+
+Run the validator before a deploy. It resolves every source exactly as the service would, prints the final values, and exits with a non-zero code on the first invalid option:
+
+```bash
+npx tdocs config validate --config ./deploy/production/tdocs.config.yaml --env-file ./deploy/production/.env --print-resolved --redact-secrets
+```
+
+A successful run ends with a summary line:
+
+```text
+✔ 58 options resolved (12 from file, 9 from environment, 0 from flags, 37 defaults) — configuration is valid
+```
+
+## Server options
+
+| Option | Type | Default | Environment variable | Description |
+| --- | --- | --- | --- | --- |
+| `server.host` | string | `0.0.0.0` | `TDOCS_SERVER_HOST` | Interface the HTTP server binds to. |
+| `server.port` | integer | `8000` | `TDOCS_SERVER_PORT` | TCP port for HTTP and WebSocket traffic. |
+| `server.publicUrl` | URL | — | `TDOCS_SERVER_PUBLIC_URL` | Absolute URL clients use to reach the API. Used in pagination links and webhooks. |
+| `server.trustProxy` | boolean | `false` | `TDOCS_SERVER_TRUST_PROXY` | Read the client IP from `X-Forwarded-For`. Enable only behind a proxy you control. |
+| `server.requestTimeout` | duration | `30s` | `TDOCS_SERVER_REQUEST_TIMEOUT` | Requests running longer are cancelled with `504 Gateway Timeout`. |
+| `server.shutdownGracePeriod` | duration | `20s` | `TDOCS_SERVER_SHUTDOWN_GRACE_PERIOD` | Time given to open requests after `SIGTERM` before connections are closed. |
+| `server.cors.origins` | list | `[]` | `TDOCS_SERVER_CORS_ORIGINS` | Origins allowed to call the API from a browser. |
+| `server.cors.allowCredentials` | boolean | `false` | `TDOCS_SERVER_CORS_ALLOW_CREDENTIALS` | Allow cookies and the `Authorization` header on cross-origin requests. |
+
+:::tip
+
+Set `server.publicUrl` even in development. Webhook signatures include the URL, so a missing value makes signature checks fail in a way that is hard to trace back to configuration.
+
+:::
+
+## Database
+
+### Connection
+
+`database.url` accepts any PostgreSQL connection string. Put the password in `DB_PASSWORD` and reference it with `${DB_PASSWORD}`; the service expands variables inside the URL before connecting.
+
+:::warning
+
+Never commit a connection string that contains a password. The validator refuses a `database.url` with an inline password unless `--allow-inline-secrets` is passed, and that flag is disabled in production builds.
+
+:::
+
+### Connection pool
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `database.pool.minConnections` | `2` | Connections opened at start-up and kept open. |
+| `database.pool.maxConnections` | `20` | Upper bound per instance. Multiply by the instance count to size the database. |
+| `database.pool.idleTimeout` | `10m` | Idle connections above the minimum are closed after this long. |
+| `database.pool.acquireTimeout` | `5s` | A request waiting longer for a connection fails with `503 Service Unavailable`. |
+
+Size the pool from the database side, not the service side:
+
+1. Find the database's `max_connections`.
+2. Subtract the connections reserved for migrations, replication and administrators — usually 10.
+3. Divide the rest by the maximum number of service instances during a rolling deploy.
+
+For example, a database allowing 200 connections, with 10 reserved and up to 4 instances during a deploy, gives `maxConnections: 47`.
+
+### Migrations
+
+Migrations are described in [Migrations](/docs/database/migrations). The options here only decide *when* they run:
+
+- `database.migrations.runOnStart` — run pending migrations before the server accepts traffic. Convenient locally; in production, run them as a separate release step so two instances never race.
+- `database.migrations.lockTimeout` — how long an instance waits for another instance's migration lock before giving up.
+- `database.migrations.directory` — where migration files are read from.
+
+## Cache and real-time
+
+The cache and the WebSocket gateway share one Redis deployment. The same settings can be written in three ways:
+
+<Tabs groupId="config-format">
+<TabItem value="yaml" label="YAML" default>
+
+```yaml title="tdocs.config.yaml"
+cache:
+  redisUrl: rediss://cache.internal.tdocs.example.com:6380/0
+  defaultTtl: 30s
+realtime:
+  websocket:
+    heartbeatInterval: 15s
+    maxConnectionsPerUser: 5
+```
+
+</TabItem>
+<TabItem value="env" label="Environment">
+
+```bash title=".env"
+TDOCS_CACHE_REDIS_URL=rediss://cache.internal.tdocs.example.com:6380/0
+TDOCS_CACHE_DEFAULT_TTL=30s
+TDOCS_REALTIME_WEBSOCKET_HEARTBEAT_INTERVAL=15s
+TDOCS_REALTIME_WEBSOCKET_MAX_CONNECTIONS_PER_USER=5
+```
+
+</TabItem>
+<TabItem value="flags" label="Flags">
+
+```bash
+tdocs serve --cache.redisUrl=rediss://cache.internal.tdocs.example.com:6380/0 --cache.defaultTtl=30s --realtime.websocket.heartbeatInterval=15s --realtime.websocket.maxConnectionsPerUser=5
+```
+
+</TabItem>
+</Tabs>
+
+### Cache keys
+
+Every key starts with `cache.keyPrefix`. Change the prefix when two environments share one Redis instance — otherwise staging reads production's cached odds:
+
+```text
+tdocs:odds:match:8f3c2a71-4b0e-4d8e-9a55-1f2e3d4c5b6a:market:full-time-result:v3
+```
+
+### WebSocket limits
+
+When a user opens more than `realtime.websocket.maxConnectionsPerUser` connections, the oldest one is closed with code `4008`. Clients should treat that code as final and not reconnect automatically.
+
+> A heartbeat interval below 10 seconds is rarely useful. Mobile networks keep NAT mappings for at least 30 seconds, and each heartbeat wakes the device radio.
+
+## Authentication
+
+### JSON Web Tokens
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `auth.jwt.issuer` | — | Must match the `iss` claim exactly, including the trailing slash if there is one. |
+| `auth.jwt.audience` | `tdocs-api` | Must be one of the values in the `aud` claim. |
+| `auth.jwt.accessTokenTtl` | `15m` | Lifetime of access tokens issued by `/auth/token`. |
+| `auth.jwt.refreshTokenTtl` | `30d` | Lifetime of refresh tokens. Refreshing rotates the token. |
+| `auth.jwt.clockSkew` | `30s` | Tolerance applied to `exp` and `nbf`. |
+
+### API keys
+
+Server-to-server integrations use API keys instead of tokens. A key is sent in the header named by `auth.apiKeys.headerName`:
+
+```http
+GET /v1/matches?status=live HTTP/1.1
+Host: api.tdocs.example.com
+X-TDocs-Key: npk_live_7Hq2mV9xLr4TzW8bKc3NfY6pJd1sGa5uEo0iRl2hXv9QyBt4MnZw
+```
+
+:::danger
+
+Signing keys and API keys are secrets. Load them from your secret manager into environment variables at start-up — never from the configuration file, and never into logs. See [Security](/docs/architecture/security).
+
+:::
+
+## Rate limiting
+
+Limits are counted per API key, or per client IP for unauthenticated requests.
+
+- `rateLimit.enabled` — turn limiting on or off for the whole instance.
+- `rateLimit.windowSize` — length of the sliding window.
+- `rateLimit.defaultLimit` — requests allowed per window.
+- `rateLimit.burst` — extra requests allowed above the limit for a short spike.
+- `rateLimit.overrides` — per-route limits, matched in order:
+  - `path` — a route pattern such as `/v1/bets/*`.
+  - `limit` — requests per window for that route.
+  - `methods` — optional; defaults to every method.
+    - Use `[POST]` to limit bet placement without slowing down reads.
+    - Use `[GET, HEAD]` for expensive listing endpoints.
+
+A limited request receives `429 Too Many Requests` with a `Retry-After` header in seconds.
+
+## Logging and monitoring
+
+| Option | Default | Values |
+| --- | --- | --- |
+| `logging.level` | `info` | `debug`, `info`, `warn`, `error` |
+| `logging.format` | `json` | `json`, `pretty` |
+| `logging.redact` | `[password, authorization]` | Field names removed from every log line, matched case-insensitively. |
+| `metrics.enabled` | `true` | Serve Prometheus metrics on `metrics.path`. |
+| `metrics.path` | `/metrics` | Keep it off the public load balancer. |
+| `tracing.otlpEndpoint` | — | OpenTelemetry collector URL. Tracing is off when empty. |
+| `tracing.sampleRate` | `0.05` | Share of requests traced, from `0` to `1`. |
+
+<details>
+<summary>What a log line looks like</summary>
+
+```json
+{"time":"2026-09-17T08:41:12.482Z","level":"info","msg":"request completed","method":"POST","path":"/v1/bets","status":201,"durationMs":42,"requestId":"req_01J8Z6Q4X7N3K2W9V5T1R8M6P0","userId":"usr_5b2f9c","authorization":"[REDACTED]"}
+```
+
+</details>
+
+## Feature flags
+
+Flags turn whole product areas on or off without a deploy. Each one is read at start-up like any other option.
+
+<CardGrid>
+  <Card icon="gamepad" title="Live betting">`features.liveBetting` — accept bets on matches already in play.</Card>
+  <Card icon="wallet" title="Instant withdrawals">`features.instantWithdrawals` — skip the manual review queue under the configured amount.</Card>
+  <Card icon="users" title="Social feed">`features.socialFeed` — show followed players' public bets in the app.</Card>
+  <Card icon="trophy" title="Tournaments">`features.tournaments` — enable leaderboards and prize pools.</Card>
+</CardGrid>
+
+## Per-environment overrides
+
+Keep one base file and a small override per environment:
+
+<Steps>
+  <Step title="Write the base file">Put every value shared by all environments in `config/base.yaml`.</Step>
+  <Step title="Add one override per environment">Create `config/staging.yaml` and `config/production.yaml` with only the values that differ.</Step>
+  <Step title="Merge at start-up">Pass both files: `--config config/base.yaml --config config/production.yaml`. Later files win, key by key.</Step>
+  <Step title="Validate in CI">Run `tdocs config validate` against every merged combination before the deploy job starts.</Step>
+</Steps>
+
+## Troubleshooting
+
+### The service exits with `CONFIG_UNKNOWN_OPTION`
+
+An option name is misspelled or belongs to a newer version. The error names the source and the line:
+
+```text
+CONFIG_UNKNOWN_OPTION: "database.pool.maxConnection" is not a known option (did you mean "database.pool.maxConnections"?) — tdocs.config.yaml:19:5
+```
+
+### An environment variable seems to be ignored
+
+- Check the prefix: variables without `TDOCS_` are never read.
+- Check for a flag with the same option — flags win over the environment.
+- Print the resolved configuration with `tdocs config validate --print-resolved` and look at the `source` column.
+
+### Connections time out under load
+
+The pool is exhausted. Compare `tdocs_db_pool_waiting` with `tdocs_db_pool_in_use` in the metrics; if requests wait while every connection is in use, raise `database.pool.maxConnections` within the limit calculated in [Connection pool](#connection-pool).
+
+## Environment variable reference
+
+Every option in one table, in the order the service reads them. Variables marked **required** have no default.
+
+| Environment variable | Option | Default |
+| --- | --- | --- |
+| `TDOCS_SERVER_HOST` | `server.host` | `0.0.0.0` |
+| `TDOCS_SERVER_PORT` | `server.port` | `8000` |
+| `TDOCS_SERVER_PUBLIC_URL` | `server.publicUrl` | **required** |
+| `TDOCS_SERVER_TRUST_PROXY` | `server.trustProxy` | `false` |
+| `TDOCS_SERVER_REQUEST_TIMEOUT` | `server.requestTimeout` | `30s` |
+| `TDOCS_SERVER_SHUTDOWN_GRACE_PERIOD` | `server.shutdownGracePeriod` | `20s` |
+| `TDOCS_SERVER_CORS_ORIGINS` | `server.cors.origins` | empty |
+| `TDOCS_DATABASE_URL` | `database.url` | **required** |
+| `TDOCS_DATABASE_POOL_MIN_CONNECTIONS` | `database.pool.minConnections` | `2` |
+| `TDOCS_DATABASE_POOL_MAX_CONNECTIONS` | `database.pool.maxConnections` | `20` |
+| `TDOCS_DATABASE_POOL_IDLE_TIMEOUT` | `database.pool.idleTimeout` | `10m` |
+| `TDOCS_DATABASE_MIGRATIONS_RUN_ON_START` | `database.migrations.runOnStart` | `true` |
+| `TDOCS_CACHE_REDIS_URL` | `cache.redisUrl` | **required** |
+| `TDOCS_CACHE_DEFAULT_TTL` | `cache.defaultTtl` | `30s` |
+| `TDOCS_CACHE_KEY_PREFIX` | `cache.keyPrefix` | `tdocs:` |
+| `TDOCS_REALTIME_WEBSOCKET_PATH` | `realtime.websocket.path` | `/ws` |
+| `TDOCS_REALTIME_WEBSOCKET_HEARTBEAT_INTERVAL` | `realtime.websocket.heartbeatInterval` | `15s` |
+| `TDOCS_AUTH_JWT_ISSUER` | `auth.jwt.issuer` | **required** |
+| `TDOCS_AUTH_JWT_AUDIENCE` | `auth.jwt.audience` | `tdocs-api` |
+| `TDOCS_AUTH_API_KEYS_ENABLED` | `auth.apiKeys.enabled` | `true` |
+| `TDOCS_RATE_LIMIT_ENABLED` | `rateLimit.enabled` | `true` |
+| `TDOCS_RATE_LIMIT_DEFAULT_LIMIT` | `rateLimit.defaultLimit` | `600` |
+| `TDOCS_LOGGING_LEVEL` | `logging.level` | `info` |
+| `TDOCS_METRICS_ENABLED` | `metrics.enabled` | `true` |
+| `TDOCS_TRACING_OTLP_ENDPOINT` | `tracing.otlpEndpoint` | empty |
+
+## Next steps
+
+With the configuration in place, prepare the machine the service runs on.
+
+<ButtonRow>
+<Button to="/docs/getting-started/environment" iconAfter="arrow-right">Set up the environment</Button>
+<Button to="/docs/architecture/deployment" variant="secondary">Deployment guide</Button>
+</ButtonRow>

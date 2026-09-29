@@ -1,0 +1,446 @@
+/*
+ * Design tokens
+ * SOURCE OF TRUTH. Every colour, size, radius and shadow in the template
+ * resolves to a variable declared here. Components must never inline a hex or a px.
+ *
+ * Values are MEASURED FROM THE MOCKUPS (decision 2026-09-16: the mockup wins).
+ * Where the mockup cannot be measured — blur, shadow, hover, colours that never
+ * appear — the user's original spec value is kept and marked `spec`. Measured values
+ * are rounded to the nearest step of the scale below.
+ *
+ * Reused across projects: copy this file + tokens.json (same folder), change the values,
+ * leave every variable NAME intact. Renaming a variable breaks every consumer.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- canvas */
+  /*
+   * Behind the app. Since issue 0030 the app is full-bleed, so the only place this still shows is the
+   * strip `scrollbar-gutter: stable` keeps on the right — it must match the app or it reads as a stripe.
+   * Restoring the floating frame means putting this back to #F6F7F9 together with the three layout
+   * tokens below (--app-max-width, --layout-padding-page, --shell-radius).
+   */
+  --color-bg-page: #FFFFFF;
+  --color-bg-app: #FFFFFF;           /* the app frame itself */
+  --color-bg-sidebar: #F9FDFB;
+  --color-bg-card: #FFFFFF;
+  --color-bg-elevated: #FFFFFF;
+
+  /* ----------------------------------------------------------- brand green */
+  /* 50–300 and 500–900 are measured anchors; 400 is interpolated (unused in the mock) */
+  --color-brand-50: #EDFBF2;         /* callout fill */
+  --color-brand-100: #DFF7E9;        /* step circle, callout border, API sidebar active */
+  --color-brand-200: #D8F4E3;        /* docs sidebar active, status chip */
+  --color-brand-300: #C9EAD7;        /* TOC accent rail */
+  --color-brand-400: #80CC9F;
+  --color-brand-500: #38AE67;        /* logo mark — the brightest green on the page */
+  --color-brand-600: #2C8D5B;        /* button + method badge fills */
+  --color-brand-700: #1D784D;        /* navbar / tab underlines */
+  --color-brand-800: #0B6843;        /* every green label: active nav, active sidebar, tabs, callout text, status */
+  --color-brand-900: #034E31;        /* callout title (bold) reads this dark */
+
+  /* -------------------------------------------------------- soft surfaces */
+  --color-surface-green-50: var(--color-brand-50);
+  --color-surface-green-100: var(--color-brand-100);
+  --color-surface-green-200: var(--color-brand-200);
+
+  --color-surface-blue-50: #EFF6FF;  /* card icon tile */
+  --color-surface-blue-100: #EAF0FF; /* spec */
+
+  /* --------------------------------------------------------------- borders */
+  --color-border-default: #E5EBF3;   /* cards, search, table, secondary button */
+  --color-border-soft: #ECF1F6;      /* column dividers, navbar bottom, code block */
+  --color-border-strong: #CBD6E0;    /* spec — nothing in the mock is this dark */
+
+  /* ------------------------------------------------------------------ text */
+  --color-text-primary: #0F172A;     /* headings, sidebar group titles, Sign in fill */
+  --color-text-body: #424F74;        /* page intro paragraph, endpoint description */
+  --color-text-secondary: #5C678C;   /* card / step descriptions, TOC items, table cells */
+  --color-text-tertiary: #8A96A8;    /* spec */
+  --color-text-disabled: #A8B2C1;    /* spec */
+  --color-text-inverse: #FFFFFF;
+
+  /* ----------------------------------------------------------- accent blue */
+  --color-accent-blue-50: #F2F6FF;   /* spec */
+  --color-accent-blue-100: #E4EEFF;  /* spec */
+  --color-accent-blue-500: #2563FF;  /* card icon glyph */
+  --color-accent-blue-600: #1F54E5;  /* spec */
+
+  /* -------------------------------------------------------------- semantic */
+  --color-success-bg: var(--color-brand-200);
+  --color-success-text: var(--color-brand-800);
+  --color-info-bg: #EEF4FF;          /* spec — not in the mock */
+  --color-info-text: #2D5BDE;        /* spec */
+  --color-warning-bg: #FFF7E8;       /* spec */
+  --color-warning-text: #B7791F;     /* spec */
+  --color-danger-bg: #FDEDEE;        /* spec */
+  --color-danger-text: #C2414D;      /* spec */
+
+  /* ----------------------------------------------------------- code syntax */
+  --color-code-bg: #F7F9FB;
+  --color-code-header-bg: #EFF4F8;   /* language label bar above a block */
+  --color-code-key: #D14B61;         /* spec — mapping verified (keys red), exact hue is noisy */
+  --color-code-string: #248E5A;      /* spec — strings green */
+  --color-code-number: #3B5DDD;      /* spec — numbers blue */
+  --color-code-plain: #334155;       /* spec */
+
+  /* ---------------------------------------------------------- illustration */
+  /* luminance-banded histogram of the transparent PNG, far → near */
+  --color-illus-mountain-far: #D3F3D0;
+  --color-illus-mountain-mid: #CCF1CC;
+  --color-illus-mountain-near: #ACE4B8;
+  --color-illus-shadow: #8ED6A8;
+  --color-illus-foreground: #67C194;
+  --color-illus-bush: #63BE93;
+  --color-illus-bush-shadow: #3F9F7F;
+  --color-illus-tree-light: #2A8C5B;  /* same green as the buttons */
+  --color-illus-tree-dark: #16724C;
+  --color-illus-road: #F3FAFD;
+  --color-illus-cloud: #E0F3FD;
+  --color-illus-cloud-shadow: #DBEDFC;
+
+  /* ------------------------------------------------------------ typography */
+  --font-sans: "Inter Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
+
+  /* 15, 26, 28, 30, 36, 40 exist for the smaller screens only (tokens-responsive.css) — derived, not in the mockups */
+  --font-size-12: 12px;
+  --font-size-14: 14px;
+  --font-size-15: 15px;
+  --font-size-16: 16px;
+  --font-size-18: 18px;
+  --font-size-20: 20px;
+  --font-size-24: 24px;
+  --font-size-26: 26px;
+  --font-size-28: 28px;
+  --font-size-30: 30px;
+  --font-size-32: 32px;
+  --font-size-36: 36px;
+  --font-size-40: 40px;
+  --font-size-46: 46px;                            /* doc page title, user's call 2026-09-16 */
+  --font-size-48: 48px;
+  --font-size-56: 56px;
+
+  --line-height-12: 18px;
+  --line-height-14: 20px;
+  --line-height-15: 24px;                          /* same 24px rhythm as 16px body, so paragraphs do not jump between screens */
+  --line-height-16: 24px;
+  --line-height-18: 28px;
+  --line-height-20: 30px;
+  --line-height-24: 34px;
+  --line-height-26: 34px;
+  --line-height-28: 36px;
+  --line-height-30: 38px;
+  --line-height-32: 40px;
+  --line-height-36: 44px;
+  --line-height-40: 48px;
+  --line-height-46: 54px;
+  --line-height-48: 56px;
+  --line-height-56: 64px;
+
+  --line-height-ratio-base: 1.5;     /* unitless body rhythm: 24/16 and 30/20 in the mock */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* type roles — measured, rounded to the nearest scale step */
+  /* These are the WIDEST-screen values (2K and up). tokens-responsive.css re-points every size/lh below for narrower screens. */
+  /* h1 measured 56/64; 46/54 by the user's call (2026-09-16) */
+  --type-h1-size: var(--font-size-46);            --type-h1-lh: var(--line-height-46);            --type-h1-weight: var(--font-weight-extrabold);
+  --type-h2-size: var(--font-size-32);            --type-h2-lh: var(--line-height-32);            --type-h2-weight: var(--font-weight-extrabold);
+  --type-h3-size: var(--font-size-24);            --type-h3-lh: var(--line-height-24);            --type-h3-weight: var(--font-weight-bold);              /* derived — no h3 in the mockups; Infima's 20px sat too close to body under a 32px h2 */
+  --type-endpoint-size: var(--font-size-32);      --type-endpoint-lh: var(--line-height-32);      --type-endpoint-weight: var(--font-weight-extrabold);
+  --type-panel-heading-size: var(--font-size-20); --type-panel-heading-lh: var(--line-height-20); --type-panel-heading-weight: var(--font-weight-bold);
+  --type-callout-title-size: var(--font-size-20); --type-callout-title-lh: var(--line-height-20); --type-callout-title-weight: var(--font-weight-bold);
+  --type-section-label-size: var(--font-size-18); --type-section-label-lh: var(--line-height-18); --type-section-label-weight: var(--font-weight-bold);   /* sidebar group, TOC heading, card title */
+  --type-wordmark-size: var(--font-size-24);      --type-wordmark-lh: var(--line-height-24);      --type-wordmark-weight: var(--font-weight-bold);
+  --type-body-size: var(--font-size-16);          --type-body-lh: var(--line-height-16);          --type-body-weight: var(--font-weight-regular);         /* page intro, endpoint description — measured 20/30, 16/24 by the user's call (2026-09-16) */
+  --type-callout-body-size: var(--font-size-18);  --type-callout-body-lh: var(--line-height-18);  --type-callout-body-weight: var(--font-weight-regular);
+  --type-ui-size: var(--font-size-16);            --type-ui-lh: var(--line-height-16);            --type-ui-weight: var(--font-weight-medium);            /* sidebar items, card / step descriptions (400), TOC items */
+  --type-small-size: var(--font-size-14);         --type-small-lh: var(--line-height-14);         --type-small-weight: var(--font-weight-medium);         /* navbar, tabs, breadcrumb, table, footer, search, chips */
+  --type-badge-size: var(--font-size-18);         --type-badge-lh: var(--font-size-18);           --type-badge-weight: var(--font-weight-bold);
+  --type-code-size: var(--font-size-14);          --type-code-lh: var(--line-height-14);
+  --type-code-gutter-size: var(--font-size-12);
+  --type-caption-size: var(--font-size-12);       --type-caption-lh: var(--line-height-12);       /* enum chip, kbd */
+
+  /* --------------------------------------------------------------- spacing */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+
+  /* Inset of the app frame from the canvas. 0 since issue 0030 — full-bleed. Must carry a unit: the frame
+     sizes itself with calc(100vh - 2 * this), and subtracting a plain number from a length voids the rule. */
+  --layout-padding-page: 0px;
+  --layout-padding-content: 40px;
+  --layout-padding-card: 18px;
+  --layout-gap-section: 24px;
+  --layout-gap-block: 32px;
+  --card-grid-gap: 16px;
+
+  /* ---------------------------------------------------- radius and shadow */
+  --radius-xs: 6px;                  /* table */
+  --radius-sm: 8px;                  /* cards, callout, buttons, badges, pills, search, code — the mock's default */
+  --radius-md: 12px;                 /* page shell */
+  --radius-lg: 16px;                 /* card icon tile */
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --border-1: 1px solid var(--color-border-default);
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);   /* spec */
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);   /* spec */
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);  /* spec */
+
+  /* ---------------------------------------------------------------- layout */
+  /*
+   * The app fills the window (issue 0030, user 2026-09-18: "phải luôn full màn hình"). It was 1440 to match
+   * the mockup canvas, then 1720; both left empty canvas beside the content on a wide screen.
+   * These two plus --layout-padding-page and --color-bg-page are the whole floating frame: set them to
+   * 1720px / 12px / 20px / #F6F7F9 to get it back. Nothing else reads them.
+   */
+  --app-max-width: none;
+  --shell-radius: 0px;
+  --navbar-height: 68px;
+  --sidebar-width-docs: 256px;
+  --sidebar-width-api: 256px;                      /* the API mockup measured 216; the user wants both sidebars alike (issue 0018) */
+  --right-rail-width: 252px;
+  --content-max-width: 1100px;                     /* measured 820; the column is narrower than that below ~1480px wide anyway. 1100 fills the wider frame, keeping the 72px gap to the rail */
+  --footer-height: 74px;                           /* footer top border y=1012 → frame bottom 1086 */
+
+  /* ------------------------------------------------------------ components */
+  --navbar-bg: rgba(255, 255, 255, 0.92);          /* spec — opaque in a still image */
+  --navbar-border: var(--color-border-soft);
+  --navbar-blur: 8px;                              /* spec */
+  --navbar-item-color: #52627E;                    /* spec — measurement too thin to override */
+  --navbar-item-color-active: var(--color-brand-800);
+  --navbar-underline: 2px solid var(--color-brand-700);
+
+  --search-height: 38px;                           /* measured 42; 38 by the user's call (2026-09-16, smaller navbar cluster) */
+  --search-bg: #FFFFFF;
+  --search-border: var(--color-border-default);
+  --search-radius: var(--radius-sm);
+  --search-color: #737F9D;
+  --search-width-docs: 260px;                      /* measured 278 → 280; 260 by the user's call (2026-09-16) */
+  --search-width-api: 252px;
+  --search-kbd-bg: #F2F6FA;                        /* ⌘K chip fill, measured */
+  --search-kbd-color: var(--color-text-secondary);   /* chip text reads darker than the placeholder */
+  --search-kbd-weight: var(--font-weight-semibold);
+  --search-kbd-gap: var(--space-2);                /* between the keys inside the one hint chip (issue 0010) */
+  --search-icon-gap: var(--space-6);               /* glass → placeholder; 6 so the whole placeholder fits beside a `ctrl K` hint */
+  --search-hint-reserve: 44px;                     /* room kept free on the right of the input for the hint or the clear button */
+  --search-kbd-radius: var(--radius-xs);
+  --search-kbd-padding: 2px 6px;                   /* gives the mock's 33 × 23 chip at 12px text */
+
+  --sidebar-group-color: var(--color-text-primary);
+  --sidebar-item-color: #5E6D88;                   /* spec — measurement too thin to override */
+  --sidebar-item-bg-active: var(--color-brand-200);
+  --sidebar-item-color-active: var(--color-brand-800);
+  --sidebar-item-bg-hover: #F1F7F4;                /* spec — no hover in the mock */
+  --sidebar-item-radius: var(--radius-sm);
+  --sidebar-item-height: 36px;
+  --sidebar-item-font-size: var(--type-ui-size);   /* a role, not a scale step, so the item follows the screen-size tiers */
+  --sidebar-item-line-height: var(--type-ui-lh);
+  --sidebar-icon-size: var(--icon-size-18);        /* 24 fitted the mock's ink; 18 by the user's call (2026-09-16) */
+  --sidebar-item-padding-x: 13px;                  /* keeps the icon centre (22px) and the label (46px into the pill) where the mock has them */
+  --sidebar-item-gap: 15px;
+
+  --toc-item-color: var(--color-text-secondary);
+  --toc-item-gap: 10px;                            /* 24px line + 10px = the 34px pitch in the mock */
+  --toc-accent-width: 2px;
+  --toc-accent-color: var(--color-brand-300);
+
+  --card-bg: var(--color-bg-card);
+  --card-border: 1px solid var(--color-border-default);
+  --card-radius: var(--radius-sm);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);  /* spec */
+  --card-icon-size: 56px;
+  --card-icon-radius: var(--radius-lg);
+  --card-icon-bg: var(--color-surface-blue-50);
+  --card-icon-color: var(--color-accent-blue-500);
+  --card-icon-glyph-size: 40px;                    /* book ink 34 × 31 in the tile (issue 0014) */
+  --card-padding-block: 14px;                      /* inline padding is --layout-padding-card */
+  --card-icon-gap: 20px;                           /* tile → title */
+  --card-title-gap: 2px;                           /* title → description */
+  --card-border-hover: 1px solid var(--color-brand-300);  /* spec — linked cards */
+  --card-title-color: var(--color-text-primary);
+  --card-description-color: var(--color-text-secondary);
+
+  --callout-bg: var(--color-brand-50);
+  --callout-border: 1px solid var(--color-brand-100);
+  --callout-radius: var(--radius-sm);
+  --callout-color: var(--color-brand-800);
+  --callout-title-color: var(--color-brand-900);
+  --callout-padding: 16px;
+  --callout-icon-size: 48px;                       /* leaf ink 37 × 40 (issue 0014) */
+  --callout-icon-color: var(--color-brand-700);    /* leaf outline core #178742 (n=141) */
+  --callout-icon-gap: 20px;
+
+  --step-circle-size: 44px;                        /* re-measured 2026-09-17 (issue 0014): 45–46 on the mock, 38 under-read the rim */
+  --step-circle-bg: var(--color-brand-100);
+  --step-circle-color: var(--color-brand-800);
+  --step-number-size: var(--font-size-20);
+  --step-number-weight: var(--font-weight-bold);
+  --step-text-gap: 44px;                           /* circle → title */
+  --step-gap: 8px;                                 /* between steps */
+  --step-title-color: var(--color-text-primary);
+  --step-description-color: var(--color-text-secondary);
+
+  --btn-radius: var(--radius-sm);
+  --btn-padding: 14px 24px;                        /* superseded by --btn-height + --btn-padding-x (issue 0014); kept, names are the contract */
+  --btn-height: 45px;
+  --btn-padding-x: 24px;
+  --btn-gap: 16px;                                 /* between buttons in a row */
+  --btn-font-size: var(--font-size-16);
+  --btn-font-weight: var(--font-weight-medium);
+  --btn-icon-size-leading: 24px;                   /* GitHub mark */
+  --btn-icon-size-trailing: 20px;                  /* arrow */
+  --btn-icon-gap: 10px;
+  --btn-primary-bg: var(--color-brand-600);
+  --btn-primary-bg-hover: var(--color-brand-700);  /* spec */
+  --btn-primary-color: var(--color-text-inverse);
+  --btn-secondary-bg: #FFFFFF;
+  --btn-secondary-color: var(--color-text-primary);
+  --btn-secondary-border: 1px solid var(--color-border-default);
+  --btn-secondary-border-hover: 1px solid var(--color-brand-300);  /* spec */
+  --btn-dark-bg: var(--color-text-primary);        /* "Sign in" */
+  --btn-dark-color: var(--color-text-inverse);
+
+  --badge-method-bg: var(--color-brand-600);
+  --badge-method-color: var(--color-text-inverse);
+  --badge-method-radius: var(--radius-sm);
+  --badge-method-padding: 11px 20px;               /* gives the mock's 77 × 41 box at 18px/700 */
+  --badge-method-weight: var(--font-weight-bold);
+
+  --tab-color: #54638A;
+  --tab-weight: var(--font-weight-medium);
+  --tab-color-active: var(--color-brand-800);
+  --tab-underline-active: 3px solid var(--color-brand-700);
+
+  --table-bg: #FFFFFF;
+  --table-border: 1px solid var(--color-border-default);
+  --table-radius: var(--radius-xs);
+  --table-th-bg: #F5F8FA;
+  --table-th-color: #4F5B75;
+  --table-th-weight: var(--font-weight-semibold);
+  --table-td-color: var(--color-text-secondary);
+  --table-td-strong-color: var(--color-text-primary);   /* the Name column */
+
+  --code-block-bg: var(--color-code-bg);
+  --code-block-header-bg: var(--color-code-header-bg);
+  --code-block-border: 1px solid var(--color-border-soft);
+  --code-block-radius: var(--radius-sm);
+
+  /* API reference page (issue 0016) — measured on the API mockup */
+  --api-columns: minmax(0, 521fr) minmax(0, 395fr);   /* parameters column : examples column */
+  --api-column-gap: var(--card-grid-gap);
+  --api-section-padding-block: var(--layout-gap-block);
+  --api-heading-gap: var(--space-16);              /* method badge → title */
+  --api-heading-to-description: var(--space-8);
+  --api-card-padding: var(--space-16);
+  --api-card-gap: var(--space-16);
+  --method-color-get: var(--color-brand-600);
+  --method-color-post: var(--color-accent-blue-600);  /* spec — only GET is in the mock */
+  --method-color-put: var(--color-warning-text);      /* spec */
+  --method-color-patch: var(--color-warning-text);    /* spec */
+  --method-color-delete: var(--color-danger-text);    /* spec */
+
+  --status-chip-bg: var(--color-brand-200);
+  --status-chip-color: var(--color-brand-800);
+  --status-chip-radius: var(--radius-sm);
+  --status-chip-padding: 6px 16px;                 /* gives the mock's 59 × 31 chip at 14/20 */
+  --status-chip-weight: var(--font-weight-semibold);
+
+  --focus-ring: 2px solid var(--color-brand-600);  /* keyboard focus on custom buttons (issue 0012) */
+  --focus-ring-offset: 2px;
+
+  /*
+   * Scrollbars the template draws itself (issue 0031, user 2026-09-18). The mockups show no scrollbar, so every
+   * value here is spec. The two colours point at existing tokens, which is what makes dark mode follow for free.
+   * `--scrollbar-thumb` is the value each scroller *may* show; a scroller that only reveals on hover overrides it
+   * to `transparent` and swaps it back on :hover (src/css/layout-scrollbar.css).
+   * Size doubles as the width `scrollbar-gutter: stable` reserves, measured 1:1 in issue 0031 step S1.
+   */
+  --scrollbar-size: 10px;                          /* spec */
+  --scrollbar-thumb-inset: 2px;                    /* spec — transparent border, so the pill reads 6px wide */
+  --scrollbar-thumb-radius: var(--radius-pill);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb-idle: var(--color-border-strong);   /* the resting colour, on a scroller that shows its thumb */
+  --scrollbar-thumb-hover: var(--color-text-tertiary);  /* pointer on the thumb itself */
+  --scrollbar-thumb: var(--scrollbar-thumb-idle);       /* what is painted right now — the one a scroller overrides */
+
+  --logo-color: var(--color-brand-500);
+  --logo-size-navbar: 40px;
+  --logo-size-footer: 36px;
+  --logo-gap: 8px;                                 /* box-to-text; the logo file keeps 6px of margin inside its box */
+
+  --avatar-size: 34px;                             /* measured 38; 34 by the user's call (2026-09-16) */
+  --avatar-bg: #03540B;                            /* histogram of the disc on the mock */
+  --avatar-color: var(--color-text-inverse);
+  --avatar-font-size: var(--font-size-18);
+  --avatar-font-weight: var(--font-weight-semibold);
+
+  --navbar-icon-color: var(--color-text-primary);  /* navbar sun stroke samples near-black, darker than every other icon */
+  --navbar-icon-bg: #F6F8FB;                       /* pale disc behind the navbar sun */
+  --navbar-icon-bg-size: 34px;                     /* measured 38; 34 with the smaller cluster */
+  --navbar-icon-size: var(--icon-size-20);         /* search glass and sun; 24 → 20 by the user's call (2026-09-16) */
+  --navbar-item-gap-search: 20px;                  /* search box → sun icon */
+  --navbar-item-gap-avatar: 24px;                  /* sun icon → avatar */
+
+  /* ----------------------------------------------------------------- icons */
+  /* scale and stroke from the icon pack; colours follow the text next to the icon (the pack's own hex hints are pre-measurement) */
+  --icon-size-16: 16px;
+  --icon-size-18: 18px;
+  --icon-size-20: 20px;
+  --icon-size-24: 24px;
+  --icon-size-28: 28px;
+  --icon-size-32: 32px;
+  --icon-size: var(--icon-size-24);                /* sidebar, TOC, navbar, footer ink all fit a 24px box */
+  --icon-stroke-width: 1.8;
+  --icon-color: var(--color-text-secondary);
+  --icon-color-active: var(--color-brand-800);
+
+  /* ------------------------------------------- background illustration */
+  --hero-illustration-opacity: 0.96;               /* spec — opacity is not recoverable from a still */
+  --hero-illustration-scale: 1;
+  --hero-illustration-position-x: right;
+  --hero-illustration-position-y: bottom;
+  --hero-illustration-width: 37.6%;                /* mockup green art x=900..1427 of a 1406 frame — no longer used for the box (see aspect) */
+  --hero-illustration-height: 490px;               /* the peak meets the mockup's (top green row 64 vs 65 above the footer) */
+  --hero-illustration-aspect: 1412 / 994;          /* whole picture, no crop: user 2026-09-16 */
+  --hero-illustration-fade: 24%;                   /* no longer used: replaced by the mask below */
+  --hero-illustration-brightness: 1;               /* 1 in light mode; tokens-dark.css dims it (issue 0011) */
+  --hero-illustration-mask: linear-gradient(to right, rgba(0, 0, 0, 0.3), black 50%);  /* light left fade, user 2026-09-16: 30% opaque at the left edge, full from the middle */
+
+  --api-illustration-opacity: 0.92;                /* spec */
+  --api-illustration-scale: 0.9;
+  --api-illustration-position-x: right;
+  --api-illustration-position-y: bottom;
+
+  /* ------------------------------------------------------------- diagrams */
+  /* Mermaid diagrams (issue 0028). Each one points at a token above, so dark mode follows without a second list,
+     and a project rebranding the palette can still tune the diagrams on their own. */
+  --diagram-node-bg: var(--color-brand-50);
+  --diagram-node-border: var(--color-brand-600);
+  --diagram-row-alt-bg: var(--color-bg-card);
+  --diagram-text: var(--color-text-primary);
+  --diagram-line: var(--color-text-secondary);
+  --diagram-label-bg: var(--color-bg-app);
+  --diagram-note-bg: var(--color-surface-blue-50);
+  --diagram-note-border: var(--color-border-default);
+  --diagram-font: var(--font-sans);
+}

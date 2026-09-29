@@ -1,0 +1,386 @@
+/* API reference page (Scalar). Selectors below target Scalar's own markup and were checked against
+   @scalar/api-reference 1.69.0 — re-run e2e/api-reference.spec.ts and e2e/api-layout.spec.ts after any Scalar upgrade.
+
+   Two things every rule here has to respect (notes 0015 › Implementation facts, notes 0016 › Step S1):
+   - Scalar injects its own unlayered utilities (`.scalar-app .flex`, specificity 0-2-0) into <head> AFTER the site CSS,
+     so a rule needs more than two classes to win — hence the `.scalar-app.scalar-api-reference` prefix.
+   - @scalar/docusaurus' theme.css sets `--scalar-*` under `html[data-theme] body` (0-1-2) and
+     `html[data-theme] .scalar-card.dark-mode` (0-2-1); the map below uses stronger selectors so load order never decides. */
+
+/* ------------------------------------------------------------------ variable map (issue 0016) */
+
+/* Only var(--token) on the right-hand side: rebranding the tokens rebrands this page (tests/api-theme.test.mjs).
+   The sidebar is listed on its own (issue 0018): @scalar/docusaurus' theme.css re-declares the `--scalar-sidebar-*`
+   variables on `.t-doc__sidebar` itself, from Scalar's general colours, and a variable set on the element wins over one
+   it inherits — so the sidebar was white with Scalar's text and border colours whatever this map said. */
+:root[data-theme] body,
+:root[data-theme] .scalar-app,
+:root[data-theme] .scalar-app .t-doc__sidebar,
+:root[data-theme] .scalar-card.dark-mode {
+  --scalar-font: var(--font-sans);
+  --scalar-font-code: var(--font-mono);
+
+  --scalar-color-1: var(--color-text-primary);
+  --scalar-color-2: var(--color-text-body);
+  --scalar-color-3: var(--color-text-secondary);
+  --scalar-color-accent: var(--color-brand-600);
+  --scalar-background-1: var(--color-bg-app);
+  --scalar-background-2: var(--color-code-bg);
+  --scalar-background-3: var(--color-code-header-bg);
+  --scalar-background-accent: var(--color-brand-100);
+  --scalar-border-color: var(--color-border-default);
+  --scalar-link-color: var(--color-brand-700);
+  --scalar-link-color-hover: var(--color-brand-800);
+
+  /*
+   * Scalar draws some of its panels with `scrollbar-color` rather than the webkit pseudo-elements, so those two
+   * ignore layout-scrollbar.css. Pointing them at the same tokens keeps one look across the whole site — and
+   * because the resting one is `--scrollbar-thumb`, the hover reveal below carries into them too (issue 0031).
+   */
+  --scalar-scrollbar-color: var(--scrollbar-thumb);
+  --scalar-scrollbar-color-active: var(--scrollbar-thumb-hover);
+
+  --scalar-color-green: var(--color-brand-600);
+  --scalar-color-blue: var(--color-accent-blue-600);
+  --scalar-color-orange: var(--color-warning-text);
+  --scalar-color-yellow: var(--color-warning-text);
+  --scalar-color-red: var(--color-danger-text);
+  --scalar-color-purple: var(--color-accent-blue-500);
+  --scalar-color-alert: var(--color-warning-text);
+  --scalar-color-danger: var(--color-danger-text);
+  --scalar-background-alert: var(--color-warning-bg);
+  --scalar-background-danger: var(--color-danger-bg);
+
+  --scalar-button-1: var(--btn-dark-bg);
+  --scalar-button-1-color: var(--btn-dark-color);
+  --scalar-button-1-hover: var(--color-brand-700);
+
+  --scalar-sidebar-width: var(--sidebar-width-api);
+  --scalar-sidebar-padding: var(--space-12);
+  --scalar-sidebar-background-1: var(--color-bg-sidebar);
+  --scalar-sidebar-border-color: var(--color-border-soft);
+  --scalar-sidebar-color-1: var(--sidebar-group-color);
+  --scalar-sidebar-color-2: var(--sidebar-item-color);
+  --scalar-sidebar-color-active: var(--sidebar-item-color-active);
+  --scalar-sidebar-item-active-background: var(--sidebar-item-bg-active);
+  --scalar-sidebar-item-hover-background: var(--sidebar-item-bg-hover);
+  --scalar-sidebar-item-hover-color: var(--sidebar-item-color);
+  --scalar-sidebar-font-weight: var(--font-weight-medium);
+  --scalar-sidebar-font-weight-active: var(--font-weight-medium);
+
+  /* sizes point at type roles, not scale steps, so the API page follows the screen-size tiers (tokens-responsive.css) */
+  --scalar-heading-1: var(--type-endpoint-size);
+  --scalar-heading-2: var(--type-panel-heading-size);
+  --scalar-heading-3: var(--type-body-size);
+  --scalar-heading-4: var(--type-body-size);
+  --scalar-heading-5: var(--type-body-size);
+  --scalar-heading-6: var(--type-body-size);
+  --scalar-paragraph: var(--type-body-size);
+  --scalar-page-description: var(--type-body-size);
+  --scalar-small: var(--type-small-size);
+  --scalar-mini: var(--type-caption-size);
+  --scalar-micro: var(--type-caption-size);
+  --scalar-font-size-1: var(--type-panel-heading-size);
+  --scalar-font-size-2: var(--type-body-size);
+  --scalar-font-size-3: var(--type-small-size);
+  --scalar-font-size-4: var(--type-small-size);
+  --scalar-font-size-5: var(--type-caption-size);
+  --scalar-font-size-6: var(--type-caption-size);
+  --scalar-font-size-7: var(--type-caption-size);
+  --scalar-regular: var(--font-weight-regular);
+  --scalar-semibold: var(--font-weight-medium);
+  --scalar-bold: var(--font-weight-semibold);
+
+  --scalar-radius: var(--radius-xs);
+  --scalar-radius-md: var(--radius-xs);
+  --scalar-radius-lg: var(--radius-sm);
+  --scalar-radius-xl: var(--radius-sm);
+  --scalar-radius-2xl: var(--radius-md);
+  --scalar-radius-3xl: var(--radius-md);
+  --scalar-shadow-1: var(--shadow-xs);
+  --scalar-shadow-2: var(--shadow-md);
+}
+
+/* ------------------------------------------------------------------ frame */
+
+/* Scalar's CSS sets `html, body { height: 100% }`: the body stops at one viewport and the white <html> shows down both
+   gutters below it. Let the body grow with the page again (html keeps 100%, so min-height still resolves). */
+html.plugin-scalar-api-reference body {
+  height: auto;
+  min-height: 100%;
+}
+
+/* Scalar paints its layout opaque; the site frame already carries the same app colour, and the illustration
+   (layout-frame.css, behind the content) must show through at the bottom of the page like on docs pages. */
+.scalar-app.scalar-api-reference .references-rendered {
+  background-color: transparent;
+}
+
+/* @scalar/docusaurus pins the sidebar at 300px on `.scalar-api-reference.references-sidebar`. */
+.scalar-app.scalar-api-reference.scalar-app {
+  --refs-sidebar-width: var(--sidebar-width-api);
+  background-color: transparent;
+}
+
+/* Issue 0015: "Powered by Scalar" has no configuration switch; it is the default content of the sidebar footer.
+   The dark-mode toggle in that footer is already off (the plugin forces hideDarkModeToggle). */
+.scalar-app.scalar-api-reference .darklight-reference {
+  display: none;
+}
+
+.scalar-app.scalar-api-reference .references-rendered .section {
+  padding: var(--api-section-padding-block) var(--layout-padding-content);
+}
+
+/* "Show More" under a collapsed group: Scalar lifts it by 48px (24px on narrow screens) into the section's own bottom
+   padding, which it sizes at 48px. The padding above is smaller, so the lifted button landed on the group's operation
+   list. It stays in the flow instead; the space under it is padding of the group, so it keeps the group's tint
+   (a margin on the button would collapse out of the group). */
+.scalar-app.scalar-api-reference .show-more {
+  top: 0;
+}
+
+.scalar-app.scalar-api-reference .section-container:has(> .show-more) {
+  padding-bottom: var(--api-section-padding-block);
+}
+
+/* Scrolling to an operation focuses its section (tabindex -1); only the keyboard ring below is wanted. */
+.scalar-app.scalar-api-reference .references-rendered .section:focus {
+  outline: none;
+}
+
+/* ------------------------------------------------------------------ sidebar */
+
+/* Same insets as the docs sidebar (layout-sidebar.css): 24px in from the frame edge, 16px short of the sidebar edge.
+   Only the outer list: a group's own list sits inside it and must not add a second inset.
+   Scalar's 256px includes the sidebar's 1px right border (the docs sidebar keeps it outside), hence 1px less on the right
+   for the same 216px pill. */
+.scalar-app.scalar-api-reference aside ul:not(li ul) {
+  padding: var(--space-24) calc(var(--space-16) - 1px) var(--space-24) var(--space-24);
+}
+
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] > a,
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] > div > a {
+  align-items: flex-start;
+  padding: calc((var(--sidebar-item-height) - var(--sidebar-item-line-height)) / 2) var(--sidebar-item-padding-x);
+  border-radius: var(--sidebar-item-radius);
+  font-size: var(--sidebar-item-font-size);
+  line-height: var(--sidebar-item-line-height);
+  font-weight: var(--type-ui-weight);
+}
+
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] a[aria-current='page'] {
+  background-color: var(--sidebar-item-bg-active);
+  color: var(--sidebar-item-color-active);
+}
+
+/* Scalar paints a group green while the open page is inside it. On the docs sidebar only the open page is green, so a
+   group row stays the item colour unless it is the open page itself (issue 0018). */
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] > div > a:not([aria-current='page']) {
+  color: var(--sidebar-item-color);
+}
+
+.scalar-app.scalar-api-reference aside a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+/* The mockup draws no tree guides under a group. */
+.scalar-app.scalar-api-reference aside .scalar-sidebar-indent-border,
+.scalar-app.scalar-api-reference aside .scalar-sidebar-indent-border + div {
+  display: none;
+}
+
+/* Icon box shared by every row; only rows listed in the site config get `content` + `mask-image` (generated by the
+   plugin from `sidebarIcons`), so rows without an icon draw nothing. Same drawing as the docs sidebar (issue 0007). */
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] > a::before,
+.scalar-app.scalar-api-reference aside li[data-sidebar-id] > div > a::before {
+  flex: none;
+  width: var(--sidebar-icon-size);
+  height: var(--sidebar-icon-size);
+  margin-top: calc((var(--sidebar-item-line-height) - var(--sidebar-icon-size)) / 2);
+  margin-right: var(--sidebar-item-gap);
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.scalar-app.scalar-api-reference .sidebar-heading-type--get {
+  color: var(--method-color-get);
+}
+
+.scalar-app.scalar-api-reference .sidebar-heading-type--post {
+  color: var(--method-color-post);
+}
+
+.scalar-app.scalar-api-reference .sidebar-heading-type--put {
+  color: var(--method-color-put);
+}
+
+.scalar-app.scalar-api-reference .sidebar-heading-type--patch {
+  color: var(--method-color-patch);
+}
+
+.scalar-app.scalar-api-reference .sidebar-heading-type--delete {
+  color: var(--method-color-delete);
+}
+
+/* ------------------------------------------------------------------ operation heading */
+
+/* Wide screens only: under 900px Scalar stacks everything in one column through this same container query. */
+@container narrow-references-container (width > 900px) {
+  .scalar-app.scalar-api-reference .operation-layout {
+    grid-template-areas:
+      'heading badge'
+      'description description'
+      'details examples';
+    grid-template-columns: var(--api-columns);
+    column-gap: var(--api-column-gap);
+  }
+}
+
+.scalar-app.scalar-api-reference .operation-title {
+  display: flex;
+  align-items: center;
+  column-gap: var(--api-heading-gap);
+  margin-bottom: var(--api-heading-to-description);
+}
+
+.scalar-app.scalar-api-reference .operation-title h3 {
+  margin: 0;
+  font-size: var(--type-endpoint-size);
+  line-height: var(--type-endpoint-lh);
+  font-weight: var(--type-endpoint-weight);
+  color: var(--color-text-primary);
+}
+
+/* The method badge. Scalar prints the method only in the section id (`…/tag/<tag>/GET/<path>`), so each method is
+   matched there; the badge text is the HTTP verb, not a brand string. */
+.scalar-app.scalar-api-reference .operation-title::before {
+  flex: none;
+  padding: var(--badge-method-padding);
+  border-radius: var(--badge-method-radius);
+  color: var(--badge-method-color);
+  font-size: var(--type-badge-size);
+  line-height: var(--type-badge-lh);
+  font-weight: var(--badge-method-weight);
+}
+
+.scalar-app.scalar-api-reference section[id*='/GET/'] .operation-title::before {
+  content: 'GET';
+  background-color: var(--method-color-get);
+}
+
+.scalar-app.scalar-api-reference section[id*='/POST/'] .operation-title::before {
+  content: 'POST';
+  background-color: var(--method-color-post);
+}
+
+.scalar-app.scalar-api-reference section[id*='/PUT/'] .operation-title::before {
+  content: 'PUT';
+  background-color: var(--method-color-put);
+}
+
+.scalar-app.scalar-api-reference section[id*='/PATCH/'] .operation-title::before {
+  content: 'PATCH';
+  background-color: var(--method-color-patch);
+}
+
+.scalar-app.scalar-api-reference section[id*='/DELETE/'] .operation-title::before {
+  content: 'DELETE';
+  background-color: var(--method-color-delete);
+}
+
+.scalar-app.scalar-api-reference .operation-description p {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  font-weight: var(--type-body-weight);
+  color: var(--color-text-body);
+}
+
+.scalar-app.scalar-api-reference .operation-description {
+  margin-bottom: var(--layout-gap-section);
+}
+
+/* ------------------------------------------------------------------ detail cards (left column) */
+
+.scalar-app.scalar-api-reference .operation-details > div:has(> h4) {
+  margin-top: 0;
+  padding: var(--api-card-padding);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  background-color: var(--card-bg);
+}
+
+.scalar-app.scalar-api-reference .operation-details > div:has(> h4) ~ div:has(> h4) {
+  margin-top: var(--api-card-gap);
+}
+
+.scalar-app.scalar-api-reference .operation-details > div > h4 {
+  margin-top: 0;
+  font-size: var(--type-panel-heading-size);
+  line-height: var(--type-panel-heading-lh);
+  font-weight: var(--type-panel-heading-weight);
+  color: var(--color-text-primary);
+}
+
+/* ------------------------------------------------------------------ code cards (right column) */
+
+.scalar-app.scalar-api-reference .examples .scalar-card {
+  overflow: hidden;
+  border: var(--card-border);
+  border-radius: var(--code-block-radius);
+  background-color: var(--code-block-bg);
+}
+
+.scalar-app.scalar-api-reference .examples .scalar-card-header {
+  background-color: var(--code-block-header-bg);
+}
+
+.scalar-app.scalar-api-reference .examples .scalar-code-block {
+  background-color: var(--code-block-bg);
+}
+
+.scalar-app.scalar-api-reference .examples .scalar-card + .scalar-card {
+  margin-top: var(--api-card-gap);
+}
+
+/* Status tabs of the example response: the open one is the mockup's green chip. */
+.scalar-app.scalar-api-reference .response-card [role='tab'] {
+  padding: var(--status-chip-padding);
+  border-radius: var(--status-chip-radius);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-lh);
+  font-weight: var(--status-chip-weight);
+}
+
+.scalar-app.scalar-api-reference .response-card [role='tab'][aria-selected='true'] {
+  background-color: var(--status-chip-bg);
+  color: var(--status-chip-color);
+}
+
+/* ------------------------------------------------------------------ test-request dialog (issue 0019) */
+
+/* The dialog is Scalar's fixed overlay (z-index 10000), but it renders inside `.main-wrapper`, which layout-frame.css
+   isolates so the illustration stays under the text (issue 0005). That traps the overlay below the sticky navbar, which
+   then covers the dialog's address bar and Send button. While the dialog is open, lift the whole content area above
+   the navbar; closed, the frame is untouched. Evidence: notes 0019 › Defect 1. */
+.main-wrapper:has(.scalar-app .scalar-client--open) {
+  z-index: var(--ifm-z-index-overlay);
+}
+
+/* --------------------------------------------------------- scrollbars (issue 0031) */
+
+/*
+ * The endpoint tree is a panel you scroll from inside, like the docs sidebar, so it follows the same rule as the
+ * rest of the site: the thumb only appears once the pointer is in the panel. Setting the property on the <aside>
+ * is enough — custom properties inherit, so whichever element inside it actually scrolls picks the value up.
+ */
+.scalar-app .t-doc__sidebar {
+  --scrollbar-thumb: transparent;
+}
+
+.scalar-app .t-doc__sidebar:hover {
+  --scrollbar-thumb: var(--scrollbar-thumb-idle);
+}

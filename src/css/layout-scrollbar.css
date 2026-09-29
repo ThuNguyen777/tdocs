@@ -1,0 +1,98 @@
+/*
+ * Scrollbars the template draws itself (issue 0031). Only 0 and 1px literals are allowed in this file
+ * (tests/tokens.test.mjs A3), so every size and every colour is a token.
+ *
+ * How a scrollbar hides until the pointer arrives, with no JavaScript: `::-webkit-scrollbar-thumb` reads custom
+ * properties from the element it belongs to — measured, not assumed (notes 0031 › G3). So a panel that should
+ * stay hidden sets `--scrollbar-thumb: transparent` on itself and swaps it back under `:hover`. One declaration per
+ * state, instead of a second copy of the whole skin.
+ *
+ * Why the Firefox part is fenced off: Chromium drops every `::-webkit-scrollbar` rule for an element that also
+ * carries `scrollbar-width` or `scrollbar-color` (measured, notes 0031 › G1). Declaring the standard properties
+ * without the fence would switch off everything above them — the same trap Infima is in, which is why the sidebar
+ * showed the browser's own grey bar despite Infima styling it (undone in layout-sidebar.css).
+ */
+
+/* ----------------------------------------------- undo Infima's `.thin-scrollbar` */
+
+/*
+ * Docusaurus puts Infima's `.thin-scrollbar` on the sidebar list, the desktop table of contents and every code
+ * block. It sets `scrollbar-width: thin`, and Chromium drops every ::-webkit-scrollbar rule for an element that
+ * carries that property — measured in issue 0031 (notes › G1). That is the real reason those three showed the
+ * browser's own grey bar: Infima's own webkit rules right below it never painted either.
+ * Putting the property back to its initial value hands all three to the skin below (notes › G5), at the same 10px
+ * of room `thin` already took. Fenced, so Firefox keeps the thin bar it can actually draw.
+ */
+@supports selector(::-webkit-scrollbar) {
+  .thin-scrollbar {
+    scrollbar-width: auto;
+  }
+}
+
+/* ------------------------------------------------------------------- the skin */
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+/*
+ * The inset is a transparent border with the fill clipped to the padding box: that is what keeps the pill clear of
+ * the track edges without a second element. `background-color` and not the `background` shorthand — the shorthand
+ * would reset `background-clip` on the next line and the fill would spill under the border again.
+ */
+*::-webkit-scrollbar-thumb {
+  border: var(--scrollbar-thumb-inset) solid transparent;
+  border-radius: var(--scrollbar-thumb-radius);
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+/* Only reachable on a thumb that is already showing: there is nothing to aim at on a transparent one. */
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* ------------------------------------------- panels that wait to be hovered */
+
+/*
+ * The page itself is deliberately not in this list (user 2026-09-18). The pointer sits inside the page nearly all
+ * the time, so "reveal on hover" would mean "always on", and hiding it would only cost the reader the one thing a
+ * page scrollbar is for — seeing where they are. Each selector below is a panel you have to be inside to scroll.
+ */
+.theme-doc-sidebar-container .menu,
+.theme-doc-toc-desktop,
+.theme-code-block pre,
+.docusaurus-mermaid-container {
+  --scrollbar-thumb: transparent;
+}
+
+/*
+ * Hover is read on the panel, not on the thumb. Putting `:hover` on the thumb cannot work here: while it is
+ * transparent there is nothing on screen to move the pointer towards.
+ */
+.theme-doc-sidebar-container:hover .menu,
+.theme-doc-toc-desktop:hover,
+.theme-code-block pre:hover,
+.docusaurus-mermaid-container:hover {
+  --scrollbar-thumb: var(--scrollbar-thumb-idle);
+}
+
+/* ------------------------------------------------------- browsers without the above */
+
+/*
+ * Firefox, and anything else that does not know `::-webkit-scrollbar`. It gets a thin bar in the same colours but
+ * no pill and no inset — the standard properties do not carry shape. The hover swap still works, because
+ * `scrollbar-color` reads the same custom property.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}

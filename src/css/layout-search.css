@@ -1,0 +1,100 @@
+/*
+ * Layout: navbar search (issue 0010). The box is the local search plugin's own markup:
+ * div.navbar__search > svg (plugin glass, hidden) + input.navbar__search-input + div > kbd (shortcut hint).
+ * Selectors use those stable names only; values come from tokens (only 0 and 1px literals).
+ */
+
+.navbar__search {
+  /* Result list: the plugin reads these, with hard-coded fallbacks otherwise. */
+  --search-local-modal-background: var(--color-bg-app);
+  --search-local-modal-shadow: var(--shadow-md);
+  --search-local-hit-background: var(--color-bg-card);
+  --search-local-hit-color: var(--color-text-body);
+  --search-local-hit-shadow: none;
+  --search-local-hit-active-color: var(--color-text-inverse);
+  --search-local-highlight-color: var(--color-brand-800);
+  --search-local-muted-color: var(--color-text-secondary);
+  --search-local-input-active-border-color: var(--color-brand-600);
+  --search-local-spacing: var(--space-12);
+}
+
+@media (min-width: 997px) {
+  .navbar__search {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--search-width-docs);
+    height: var(--search-height);
+    margin-left: 0;
+    border: 1px solid var(--search-border);
+    border-radius: var(--search-radius);
+    background-color: var(--search-bg);
+  }
+
+  /* The pack's glass (search.svg), drawn over the box so the plugin component is not replaced. */
+  .navbar__search::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--navbar-icon-size) / 2);
+    left: var(--space-12);
+    z-index: 1;
+    width: var(--navbar-icon-size);
+    height: var(--navbar-icon-size);
+    background-color: var(--icon-color);
+    mask-image: url('../icons/search.svg');
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    pointer-events: none;
+  }
+
+  .navbar__search > svg {
+    display: none;
+  }
+
+  /* Once typing starts, the suggestion library wraps the input in a span; without this the input shrinks to one text line. */
+  .navbar__search > span {
+    width: 100%;
+    height: 100%;
+  }
+
+  .navbar__search .navbar__search-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 0 calc(var(--space-12) + var(--search-hint-reserve)) 0 calc(var(--space-12) + var(--navbar-icon-size) + var(--search-icon-gap));
+    border-radius: var(--search-radius);
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-lh);
+    color: var(--color-text-primary);
+  }
+
+  .navbar__search .navbar__search-input::placeholder {
+    color: var(--search-color);
+    opacity: 1;
+  }
+
+  /* The plugin draws one <kbd> per key (`ctrl` `K` on Windows, `⌘` `K` on Mac); they read as one chip, like the mockup's ⌘K. */
+  .navbar__search div:has(> kbd) {
+    top: calc(50% - var(--type-caption-lh) / 2);
+    right: var(--space-12);
+    height: auto;
+    gap: var(--search-kbd-gap);
+    padding: var(--search-kbd-padding);
+    border-radius: var(--search-kbd-radius);
+    background-color: var(--search-kbd-bg);
+  }
+}
+
+.navbar__search kbd {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+  font-weight: var(--search-kbd-weight);
+  color: var(--search-kbd-color);
+}

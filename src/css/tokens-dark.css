@@ -1,0 +1,100 @@
+/*
+ * Dark values for the design tokens (issue 0011).
+ * Same NAMES as tokens.css; only values change, and only while <html data-theme="dark">.
+ * The mockups have no dark version: every value here is DERIVED (not measured), chosen from the
+ * brand scale so each text/background pair reaches WCAG AA — tests/dark-palette.test.mjs checks
+ * the contrast ratios. Mirror: tokens-dark.json.
+ */
+
+html[data-theme='dark'] {
+  /* canvas — charcoal with a slight green cast. Since issue 0030 the app is full-bleed, so the page colour
+     matches the frame; only the scrollbar strip still shows it. The floating frame's value was #080C0B. */
+  --color-bg-page: #0E1412;
+  --color-bg-app: #0E1412;
+  --color-bg-sidebar: #0B110F;
+  --color-bg-card: #141C19;
+  --color-bg-elevated: #18221F;
+
+  /* brand green — fills (50–300) turn deep, text shades (700–900) turn light; 500 (logo) stays; 600 lifts so links read on the dark frame */
+  --color-brand-50: #10291C;
+  --color-brand-100: #143524;
+  --color-brand-200: #173D2A;
+  --color-brand-300: #2A6B4A;
+  --color-brand-400: #2F8F5C;
+  --color-brand-600: #34A06A;
+  --color-brand-700: #4CC284;
+  --color-brand-800: #7FDBA6;
+  --color-brand-900: #A6EBC3;
+
+  /* soft surfaces */
+  --color-surface-blue-50: #13213A;
+  --color-surface-blue-100: #172A48;
+
+  /* borders */
+  --color-border-default: #26322D;
+  --color-border-soft: #1C2622;
+  --color-border-strong: #36463F;
+
+  /* text — --color-text-inverse stays white (text on brand fills) */
+  --color-text-primary: #E6EDEA;
+  --color-text-body: #C0CAC5;
+  --color-text-secondary: #9BA8A2;
+  --color-text-tertiary: #7B8883;
+  --color-text-disabled: #58645F;
+
+  /* accent blue */
+  --color-accent-blue-50: #121E36;
+  --color-accent-blue-100: #1A2B4D;
+  --color-accent-blue-500: #6F9BFF;
+  --color-accent-blue-600: #8AB0FF;
+
+  /* semantic */
+  --color-info-bg: #132140;
+  --color-info-text: #8EB2FF;
+  --color-warning-bg: #2E2310;
+  --color-warning-text: #F2C46D;
+  --color-danger-bg: #331719;
+  --color-danger-text: #F59AA2;
+
+  /* code */
+  --color-code-bg: #121A17;
+  --color-code-header-bg: #17211D;
+  --color-code-key: #FF8FA3;
+  --color-code-string: #7FDBA6;
+  --color-code-number: #9DB4FF;
+  --color-code-plain: #D5DDD9;
+
+  /* shadows — darker and stronger, a faint shadow disappears on a dark page */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  /* navbar and search */
+  --navbar-bg: rgba(14, 20, 18, 0.92);
+  --navbar-item-color: #A9B6B0;
+  --navbar-icon-bg: #18221F;
+  --search-bg: #141C19;
+  --search-color: #8E9C96;
+  --search-kbd-bg: #1E2925;
+
+  /* sidebar */
+  --sidebar-item-color: #A7B4AE;
+  --sidebar-item-bg-hover: #16211D;
+
+  /* buttons and badges — a deeper fill keeps white text at AA (the light #2C8D5B gives 4.14) */
+  --btn-primary-bg: #237A4E;
+  --btn-primary-bg-hover: #1D6A43;
+  --btn-secondary-bg: #141C19;
+  --badge-method-bg: #237A4E;
+
+  /* tabs and tables */
+  --tab-color: #A3B0AA;
+  --table-bg: #111917;
+  --table-th-bg: #17211D;
+  --table-th-color: #C0CAC5;
+
+  /* avatar and illustration */
+  --avatar-bg: #1F7A45;
+  --hero-illustration-brightness: 0.72;
+}

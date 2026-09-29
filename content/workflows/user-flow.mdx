@@ -1,0 +1,37 @@
+---
+title: User Flow
+---
+
+How a visitor becomes a signed-in user. The diagrams on this page are written in Mermaid.
+
+## Sign-up and sign-in
+
+```mermaid
+flowchart LR
+  A[Visit the site] --> B{Has an account?}
+  B -- No --> C[Create an account]
+  C --> D[Verify the email address]
+  D --> E[Sign in]
+  B -- Yes --> E
+  E --> F{Two-factor on?}
+  F -- Yes --> G[Enter the one-time code]
+  G --> H[Open the dashboard]
+  F -- No --> H
+```
+
+## Account states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pending
+  Pending --> Active: email verified
+  Active --> Suspended: too many failed sign-ins
+  Suspended --> Active: password reset
+  Active --> [*]: account deleted
+```
+
+## Calling the API after sign-in
+
+```js
+const response = await fetch('/api/users/me', {headers: {Authorization: `Bearer ${token}`}});
+```

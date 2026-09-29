@@ -1,0 +1,36 @@
+/*
+ * The part of the rail column the rail may stick in: the column minus the illustration at the bottom of the page.
+ * On a long page the rail scrolls away above the hills instead of sliding down over them with its border.
+ * A percentage of the stretched column resolves only after the row is sized, so the track never makes a page taller;
+ * min-height keeps it at least as tall as the rail on a short page.
+ */
+.track {
+  height: calc(100% - var(--hero-illustration-height));
+  min-height: min-content;
+}
+
+/*
+ * The rail content moves as one block: the stock TOC is sticky on its own, the wrapper takes that over.
+ * The left border belongs to this block, so it spans the heading down to 32px under the last link
+ * (mockup: y=107..473) instead of the whole column.
+ * Never taller than the screen under the navbar: a long table of contents scrolls inside the block
+ * (layout-content.css), so the heading and "Related" stay in view.
+ */
+.rail {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + var(--space-28));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--ifm-navbar-height) - 2 * var(--space-28));
+  padding: 0 0 var(--space-32) calc(var(--space-20) - 1px);
+  border-left: 1px solid var(--color-border-soft);
+}
+
+.title {
+  flex: none;
+  margin-bottom: var(--space-12);
+  font-size: var(--type-section-label-size);
+  line-height: var(--type-section-label-lh);
+  font-weight: var(--type-section-label-weight);
+  color: var(--color-text-primary);
+}

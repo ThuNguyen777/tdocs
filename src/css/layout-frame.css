@@ -1,0 +1,79 @@
+/*
+ * Layout: canvas, rounded app frame, illustration (issue 0005).
+ * Values come from tokens; the only literals allowed here are 0 and 1px.
+ */
+
+/*
+ * theme-classic sets `html, body { height: 100% }`, so on a page taller than the screen <body> stops after one screen:
+ * its colour ended there and the white <html> showed below it, down both sides of the frame. The canvas colour is
+ * painted on <html> too, which covers the whole page at any length and width.
+ */
+html,
+body {
+  background-color: var(--color-bg-page);
+}
+
+/*
+ * Issue 0017: a page shorter than the screen had no scrollbar and a long one did, so the frame lost 15px going from one
+ * to the other and everything on its right edge jumped. The room is now always kept; on a short page it shows the
+ * canvas colour. Browsers with overlay scrollbars (phones, macOS default) keep no room at all.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+@media (min-width: 997px) {
+  /*
+   * flow-root keeps the frame's margins inside <body>; without it the top margin collapses outward and a short page scrolls by 20px.
+   * The body grows with the page (not one screen tall), so a long page also ends with the 20px margin under the frame.
+   */
+  body {
+    display: flow-root;
+    height: auto;
+    min-height: 100%;
+  }
+
+  #__docusaurus {
+    width: calc(100% - 2 * var(--layout-padding-page));
+    max-width: var(--app-max-width);
+    /* the screen, not the body: a percentage of a body that grows with its content would resolve to nothing */
+    min-height: calc(100vh - 2 * var(--layout-padding-page));
+    margin: var(--layout-padding-page) auto;
+    border-radius: var(--shell-radius);
+    background-color: var(--color-bg-app);
+    /* clip, not hidden: hidden turns the frame into a scroll container and the navbar stops sticking */
+    overflow: clip;
+  }
+
+  /* The illustration belongs to the content area: it scrolls with the page and ends on the footer. */
+  .main-wrapper {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .main-wrapper::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    /*
+     * The whole picture at the mockup's peak height, width following the file's ratio. No crop and no
+     * fade: the transparent file already ends in a hillside running down to the bottom-left, which is
+     * what the mockup shows (user 2026-09-16; a cropped, faded version left a vertical edge). A light
+     * fade on the left half was added afterwards at the user's request.
+     */
+    height: var(--hero-illustration-height);
+    aspect-ratio: var(--hero-illustration-aspect);
+    background-image: url('../images/illustration.webp');
+    background-repeat: no-repeat;
+    background-position: var(--hero-illustration-position-x) var(--hero-illustration-position-y);
+    background-size: 100% 100%;
+    /* a light fade towards the left edge (the mask only reads alpha) */
+    mask-image: var(--hero-illustration-mask);
+    /* 1 in light mode; dimmed by the dark token set so the hills do not glare on a dark page (issue 0011) */
+    filter: brightness(var(--hero-illustration-brightness));
+    opacity: var(--hero-illustration-opacity);
+    pointer-events: none;
+  }
+}
