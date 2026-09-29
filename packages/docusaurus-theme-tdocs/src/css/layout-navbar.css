@@ -15,6 +15,13 @@
   backdrop-filter: blur(var(--navbar-blur));
 }
 
+/* The blur makes the navbar the containing block of the fixed mobile menu, which then shrinks to the navbar's height
+   and slides under the page. Docusaurus puts `navbar-sidebar--show` on the navbar while that menu is open: no blur then
+   (the open menu covers the page anyway). */
+.navbar.navbar-sidebar--show {
+  backdrop-filter: none;
+}
+
 .navbar__logo {
   width: var(--logo-size-navbar);
   height: var(--logo-size-navbar);

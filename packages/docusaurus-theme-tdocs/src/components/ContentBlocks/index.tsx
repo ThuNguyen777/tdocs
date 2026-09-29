@@ -1,7 +1,7 @@
 import React, {type ReactNode} from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import {ICONS} from '../RelatedLinks/icons';
 import {getGithubUrl} from '../../theme/Footer/githubUrl';
 import {countItems, linkTarget, resolveIconName} from './rules';
@@ -141,10 +141,9 @@ export function Button({to, variant = 'primary', icon, iconAfter, children}: But
   );
 }
 
-/** Secondary button to `customFields.githubUrl`; hidden when the site has no GitHub link (E5). */
+/** Secondary button to the theme's `githubUrl` option; hidden when the site has no GitHub link (E5). */
 export function GitHubButton({children}: {children?: ReactNode}): ReactNode {
-  const {siteConfig} = useDocusaurusContext();
-  const url = getGithubUrl(siteConfig.customFields);
+  const url = getGithubUrl(usePluginData('docusaurus-theme-tdocs'));
   if (!url) return null;
   return (
     <Button to={url} variant="secondary" icon="github">

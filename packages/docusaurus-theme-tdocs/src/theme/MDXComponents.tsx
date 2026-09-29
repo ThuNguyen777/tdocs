@@ -1,4 +1,4 @@
-import MDXComponents from '@theme-original/MDXComponents';
+import MDXComponents from '@theme-init/MDXComponents';
 import {Button, ButtonRow, Callout, Card, CardGrid, GitHubButton, Step, Steps, VisuallyHidden} from '../components/ContentBlocks';
 
 // Content blocks usable in every MDX page without an import (issue 0014). MDXComponents is Safe to eject;

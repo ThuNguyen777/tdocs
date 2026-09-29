@@ -1,22 +1,7 @@
 // Build-time rules of the Scalar wrapper plugin (issue 0015). Kept free of Docusaurus imports so node:test can load it.
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
-import * as nodePath from 'node:path';
 import {join} from 'node:path';
 import {parse} from 'yaml';
-
-type PathApi = Pick<typeof nodePath, 'relative' | 'isAbsolute' | 'sep'>;
-
-/**
- * The module path of a route component as Docusaurus should receive it. Docusaurus writes that path into the public
- * main.<hash>.js as given, so an absolute path publishes the build machine's folders. `@site` is Docusaurus' own bundler
- * alias for the site folder; its docs plugin writes `@site/../x` for a file outside the site too. A file on another
- * drive has no relative path and is passed through unchanged. `path` is only a parameter so tests can run the Windows
- * and POSIX rules on any machine.
- */
-export function sitePath(file: string, siteDir: string, path: PathApi = nodePath): string {
-  const fromSite = path.relative(siteDir, file);
-  return path.isAbsolute(fromSite) ? file : `@site/${fromSite.split(path.sep).join('/')}`;
-}
 
 type Configuration = Record<string, unknown>;
 

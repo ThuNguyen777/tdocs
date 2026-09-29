@@ -8,7 +8,7 @@ const INTRO = '/docs/getting-started/introduction';
 
 const props = (file: string, block?: RegExp) => {
   // Playwright compiles specs to CommonJS, so __dirname (not import.meta) locates the token files.
-  const url = join(__dirname, '..', 'src', 'css', file);
+  const url = join(__dirname, '..', 'packages', 'docusaurus-theme-tdocs', 'src', 'css', file);
   // A missing file reads as "no values", so the tests fail on colours instead of erroring at load.
   if (!existsSync(url)) return new Map<string, string>();
   let css = readFileSync(url, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

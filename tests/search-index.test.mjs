@@ -75,5 +75,5 @@ test('A7: the search plugin is pinned to 0.55.3 and the lockfile installs that v
 });
 
 test('A8: the look-alike search box from issue 0006 is gone', () => {
-  assert.equal(existsSync(join(siteDir, 'src', 'theme', 'SearchBar')), false);
+  assert.equal(existsSync(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'theme', 'SearchBar')), false);
 });

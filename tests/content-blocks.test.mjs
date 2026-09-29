@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import React from 'react';
 import {importTs} from './helpers/import-ts.mjs';
 
-const {resolveIconName, linkTarget, countItems} = await importTs('src/components/ContentBlocks/rules.ts');
+const {resolveIconName, linkTarget, countItems} = await importTs('packages/docusaurus-theme-tdocs/src/components/ContentBlocks/rules.ts');
 
 const KNOWN = new Set(['leaf', 'book-open', 'github']);
 

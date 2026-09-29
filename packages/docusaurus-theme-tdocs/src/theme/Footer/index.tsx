@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import {translate} from '@docusaurus/Translate';
 import {useThemeConfig} from '@docusaurus/theme-common';
 import type {FooterLinkItem} from '@docusaurus/theme-common';
@@ -12,12 +13,12 @@ import {getGithubUrl} from './githubUrl';
 import styles from './styles.module.css';
 
 // One-row footer (issue 0005). Every string comes from config: `title`, `tagline`,
-// `themeConfig.footer.links` (flat list), `customFields.githubUrl`; the logo is the navbar logo.
+// `themeConfig.footer.links` (flat list), the theme's `githubUrl` option; the logo is the navbar logo.
 export default function Footer(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   const {footer, navbar} = useThemeConfig();
   const logoSrc = useBaseUrl(navbar.logo?.src ?? '');
-  const githubUrl = getGithubUrl(siteConfig.customFields);
+  const githubUrl = getGithubUrl(usePluginData('docusaurus-theme-tdocs'));
   // Column-style footers (items grouped under titles) are not part of this design.
   const links = (footer?.links ?? []).filter((item): item is FooterLinkItem => !('items' in item) && !!item.label);
 

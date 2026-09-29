@@ -362,10 +362,8 @@ test('0026 E3: in the mobile menu an item without an icon paints nothing', async
   await page.setViewportSize({width: 996, height: 800});
   await page.goto(INTRO);
   await hydrated(page);
-  // Known separate bug (found 2026-09-18, not this issue's): the navbar's `backdrop-filter` makes it the containing
-  // block of the fixed mobile menu, which is then clipped to the navbar's 67px and hidden under the page. Lifted here
-  // so the icon itself can be measured; the menu bug needs its own issue and test.
-  await page.addStyleTag({content: '.navbar { backdrop-filter: none !important; }'});
+  // The menu used to be clipped under the page by the navbar's blur; fixed 2026-09-29 (e2e/layout-mobile-menu.spec.ts),
+  // so this runs on the real page.
   await page.locator('.navbar__toggle').click();
   const item = page.locator('.navbar-sidebar li.theme-doc-sidebar-item-link-level-2 > a.menu__link').filter({hasText: 'Quick Start'});
   await expect(item).toBeVisible();

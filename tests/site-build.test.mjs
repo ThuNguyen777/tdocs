@@ -45,20 +45,35 @@ test('core packages are pinned to exact versions', () => {
   });
 });
 
-test('no dependency uses a version range', () => {
+/** A dependency on a package kept in this repository's packages/ folder (the theme package), not a registry version. */
+const LOCAL_PACKAGE = /^file:packages\/[\w.-]+$/;
+
+test('no dependency uses a version range (a local packages/ folder is the one exception)', () => {
   const pkg = readJson(join(siteDir, 'package.json'));
   const ranged = Object.entries({...pkg.dependencies, ...pkg.devDependencies})
+    .filter(([, version]) => !/^\d+\.\d+\.\d+$/.test(version) && !LOCAL_PACKAGE.test(version))
+    .map(([name, version]) => `${name}@${version}`);
+  assert.deepEqual(ranged, []);
+});
+
+test('the theme package pins exact versions too', () => {
+  const pkg = readJson(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'package.json'));
+  const ranged = Object.entries({...pkg.dependencies, ...pkg.peerDependencies, ...pkg.devDependencies})
     .filter(([, version]) => !/^\d+\.\d+\.\d+$/.test(version))
     .map(([name, version]) => `${name}@${version}`);
   assert.deepEqual(ranged, []);
 });
 
-test('lockfile resolves every direct dependency to the pinned version', () => {
+test('lockfile resolves every direct dependency to the pinned version, and the local package to its folder', () => {
   const pkg = readJson(join(siteDir, 'package.json'));
   const lock = readJson(join(siteDir, 'package-lock.json'));
   const drift = Object.entries({...pkg.dependencies, ...pkg.devDependencies})
-    .filter(([name, version]) => lock.packages[`node_modules/${name}`]?.version !== version)
-    .map(([name, version]) => `${name}: package.json ${version}, lock ${lock.packages[`node_modules/${name}`]?.version}`);
+    .filter(([name, version]) => {
+      const entry = lock.packages[`node_modules/${name}`];
+      if (LOCAL_PACKAGE.test(version)) return !(entry?.link === true && entry.resolved === version.slice('file:'.length));
+      return entry?.version !== version;
+    })
+    .map(([name, version]) => `${name}: package.json ${version}, lock ${JSON.stringify(lock.packages[`node_modules/${name}`])}`);
   assert.deepEqual(drift, []);
 });
 

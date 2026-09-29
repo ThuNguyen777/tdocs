@@ -7,7 +7,7 @@ import {join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const siteDir = fileURLToPath(new URL('..', import.meta.url));
-const cssDir = join(siteDir, 'src', 'css');
+const cssDir = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'css');
 const buildDir = join(siteDir, 'build');
 
 const read = (file) => readFileSync(file, 'utf8');
@@ -69,7 +69,7 @@ function findUndeclaredVars(css, name, declared) {
 
 const tokensCss = () => read(join(cssDir, 'tokens.css'));
 const layoutFiles = () => readdirSync(cssDir).filter((f) => /^layout-.*\.css$/.test(f)).map((f) => join(cssDir, f));
-const moduleFiles = () => walk(join(siteDir, 'src')).filter((f) => f.endsWith('.module.css'));
+const moduleFiles = () => walk(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src')).filter((f) => f.endsWith('.module.css'));
 
 // ---------------------------------------------------------------- the checkers themselves
 
@@ -221,7 +221,7 @@ test('A7: in the bundled CSS the tokens come before the Infima mapping', () => {
 // ---------------------------------------------------------------- A12
 
 test('A12: illustration is a cropped WebP with alpha', () => {
-  const file = join(siteDir, 'src', 'images', 'illustration.webp');
+  const file = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'images', 'illustration.webp');
   assert.ok(existsSync(file), 'src/images/illustration.webp missing');
   const webp = readFileSync(file);
   // RIFF container; VP8X is the extended header that carries the alpha flag and the canvas size.

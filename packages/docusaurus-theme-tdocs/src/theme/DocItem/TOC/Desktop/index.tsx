@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import TOCDesktop from '@theme-original/DocItem/TOC/Desktop';
+import TOCDesktop from '@theme-init/DocItem/TOC/Desktop';
 import type TOCDesktopType from '@theme/DocItem/TOC/Desktop';
 import type {WrapperProps} from '@docusaurus/types';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';

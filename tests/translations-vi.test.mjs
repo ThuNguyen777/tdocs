@@ -1,4 +1,4 @@
-// Vietnamese labels for the template's own strings (i18n/vi/code.json). Docusaurus and the search plugin ship
+// Vietnamese labels for the template's own strings (the theme package: src/translations/vi.json). Docusaurus and the search plugin ship
 // Vietnamese for their own labels; the ids the template adds with translate() have no translation anywhere else,
 // so a site with `defaultLocale: 'vi'` would show them in English.
 import {test} from 'node:test';
@@ -16,15 +16,17 @@ function walk(dir) {
   });
 }
 
+// The labels ship with the theme package (translations/<locale>.json, Docusaurus' code.json shape) since 2026-09-29.
 const readCodeJson = (locale) => {
-  const file = join(siteDir, 'i18n', locale, 'code.json');
+  const file = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'translations', `${locale}.json`);
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 };
 
-/** Translation ids passed to translate() or <Translate> anywhere in src/. */
+/** Translation ids passed to translate() or <Translate> anywhere in the site's src/ or the theme package's src/. */
 function usedIds() {
   const ids = new Set();
-  for (const file of walk(join(siteDir, 'src')).filter((f) => /\.(ts|tsx|js|jsx)$/.test(f))) {
+  const sources = [join(siteDir, 'src'), join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src')];
+  for (const file of sources.flatMap(walk).filter((f) => /\.(ts|tsx|js|jsx)$/.test(f))) {
     const source = readFileSync(file, 'utf8');
     for (const [, id] of source.matchAll(/translate\(\s*\{\s*id:\s*['"]([^'"]+)['"]/g)) ids.add(id);
     for (const [, id] of source.matchAll(/<Translate\b[^>]*\bid=['"]([^'"]+)['"]/g)) ids.add(id);

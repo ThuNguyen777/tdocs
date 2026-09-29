@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {importTs} from './helpers/import-ts.mjs';
 
-const {getGithubUrl} = await importTs('src/theme/Footer/githubUrl.ts');
+const {getGithubUrl} = await importTs('packages/docusaurus-theme-tdocs/src/theme/Footer/githubUrl.ts');
 
 test('a configured URL is used as is', () => {
   assert.equal(getGithubUrl({githubUrl: 'https://github.com/acme/docs'}), 'https://github.com/acme/docs');

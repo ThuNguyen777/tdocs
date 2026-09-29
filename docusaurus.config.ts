@@ -1,16 +1,11 @@
-import {relative, sep} from 'node:path';
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
-import scalarApiReference from './src/plugins/scalar-api-reference';
+import type {PresetOptions} from 'docusaurus-theme-tdocs/preset';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
-
-// Docusaurus copies this config into the public main.<hash>.js, so an absolute path here (a bare `require.resolve`)
-// publishes the build machine's folders (tests/site-build.test.mjs checks the build for them). A path relative to this
-// folder still follows Node's module resolution: a hoisted monorepo node_modules gives '../../node_modules/…', and
-// theme-classic resolves customCss against the site folder.
-const fromSite = (file: string) => relative(__dirname, file).split(sep).join('/');
+// Docusaurus copies this config into the public main.<hash>.js: never put an absolute path in it (a bare
+// `require.resolve`) — it publishes the build machine's folders (tests/site-build.test.mjs checks the build for them).
 
 const title = 'TDocs';
 const tagline = 'Build. Integrate. Scale.';
@@ -32,11 +27,6 @@ const config: Config = {
   tagline,
   favicon: 'img/favicon.svg',
 
-  customFields: {
-    // Placeholder until the consuming project sets its own repository.
-    githubUrl: 'https://github.com/',
-  },
-
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
@@ -52,7 +42,7 @@ const config: Config = {
     // is a syntax error in MDX, so reading every file as MDX stops the build on an adopting project's existing docs.
     format: 'detect',
     // ```mermaid blocks are drawn as diagrams (issue 0028), in .md and .mdx alike. Every page loads ~667 KB more
-    // JavaScript because of it; a project without diagrams removes this line and the theme below.
+    // JavaScript because of it; a project without diagrams removes this line and sets `mermaid: false` in the preset.
     mermaid: true,
   },
 
@@ -61,75 +51,35 @@ const config: Config = {
     locales: ['en'],
   },
 
-  themes: [
-    '@docusaurus/theme-mermaid',
-    [
-      // Local search (issue 0010): the index is built with the site and searched in the browser,
-      // no external service. Only the docs in content/ are indexed.
-      // A package name, not require.resolve(): Docusaurus resolves it from this file's folder the same way.
-      '@easyops-cn/docusaurus-search-local',
-      {
-        hashed: true,
-        indexBlog: false,
-        indexPages: false,
-        docsDir: 'content',
-        docsRouteBasePath: 'docs',
-      },
-    ],
-  ],
-
-  plugins: [
-    // API reference (issue 0015): Scalar renders the OpenAPI document on the page the navbar "API" link opens.
-    // The template plugin self-hosts Scalar's script and turns off everything that calls Scalar's servers.
-    [
-      scalarApiReference,
-      {
-        route: '/api',
-        spec: 'openapi/tdocs.yaml',
-        // Sidebar row (the URL hash of the group) → icon file in src/icons; drawn like the docs sidebar icons (issue 0016).
-        sidebarIcons: {
-          'description/introduction': 'home',
-          'tag/users': 'user',
-          'tag/wallet': 'wallet',
-          'tag/websocket': 'websocket',
-        },
-      },
-    ],
-  ],
-
   presets: [
     [
-      'classic',
+      // The template look, from the package in packages/docusaurus-theme-tdocs (installed like any project would):
+      // classic docs, the TDocs theme and its CSS, Mermaid diagrams (issue 0028), local search (issue 0010) and the
+      // self-hosted Scalar API page (issue 0015).
+      'docusaurus-theme-tdocs/preset',
       {
         docs: {
-          // Not `docs/`: the project root's `docs/` holds issue files that break MDX compilation.
+          // Not `docs/`: in the template's own repository `docs/` holds issue files that break MDX compilation.
           path: 'content',
           sidebarPath: './sidebars.ts',
         },
         blog: false,
-        theme: {
-          // Order is the cascade order in the bundle: fonts, then tokens, then everything reading them.
-          customCss: [
-            fromSite(require.resolve('@fontsource-variable/inter')),
-            fromSite(require.resolve('@fontsource-variable/jetbrains-mono')),
-            './src/css/tokens.css',
-            // Smaller type sizes for Full HD, tablet and phone screens, under the same token names.
-            './src/css/tokens-responsive.css',
-            // Dark values of the same token names, applied under html[data-theme='dark'] (issue 0011).
-            './src/css/tokens-dark.css',
-            './src/css/custom.css',
-            './src/css/layout-frame.css',
-            './src/css/layout-navbar.css',
-            './src/css/layout-search.css',
-            './src/css/layout-sidebar.css',
-            './src/css/layout-content.css',
-            './src/css/layout-diagrams.css',
-            './src/css/layout-api.css',
-            // Last: its `*::-webkit-scrollbar` rules are meant to reach every scroller, including Scalar's (issue 0031).
-            './src/css/layout-scrollbar.css',
-          ],
+        // Footer and <GitHubButton> link. Placeholder until the consuming project sets its own repository; leave out for no link.
+        githubUrl: 'https://github.com/',
+        // Built with the site and searched in the browser, no external service. Only the docs in content/ are indexed.
+        search: {hashed: true, indexBlog: false, indexPages: false, docsDir: 'content', docsRouteBasePath: 'docs'},
+        api: {
+          route: '/api',
+          spec: 'openapi/tdocs.yaml',
+          // Sidebar row (the URL hash of the group) → icon file of the theme's pack (issue 0016).
+          sidebarIcons: {
+            'description/introduction': 'home',
+            'tag/users': 'user',
+            'tag/wallet': 'wallet',
+            'tag/websocket': 'websocket',
+          },
         },
-      } satisfies Preset.Options,
+      } satisfies PresetOptions,
     ],
   ],
 
@@ -140,7 +90,7 @@ const config: Config = {
       disableSwitch: false,
       respectPrefersColorScheme: true,
     },
-    // Mermaid (issue 0028). Colours come from src/css/layout-diagrams.css, not from here: Mermaid parses theme
+    // Mermaid (issue 0028). Colours come from the theme (css/layout-diagrams.css), not from here: Mermaid parses theme
     // variables as colour values and refuses `var(--token)` ("Unsupported color format", diagrams disappear).
     // `base` in both modes, because Mermaid 12.0.0 silently renders nothing for a state diagram under its `dark`
     // theme. The font is a variable: Mermaid measures the labels with it, so the boxes fit the real text.
@@ -156,16 +106,16 @@ const config: Config = {
       },
       items: [
         ...sections.map(({label, to, activeBase}) => ({label, to, activeBaseRegex: activeBase, position: 'left' as const})),
-        // Rendered by the local search plugin (issue 0010); styled in src/css/layout-search.css.
+        // Rendered by the local search plugin (issue 0010); styled by the theme (css/layout-search.css).
         {type: 'search', position: 'right'},
-        // Light/dark switch (issue 0012); custom types are registered in src/theme/NavbarItem/ComponentTypes.tsx.
+        // Light/dark switch (issue 0012); custom types are registered by the theme (theme/NavbarItem/ComponentTypes.tsx).
         {type: 'custom-themeIcon', position: 'right'},
         // No avatar on this site (issue 0013). To show one: {type: 'custom-avatar', position: 'right', label: 'N'}.
       ],
     },
     footer: {
       style: 'light',
-      // Rendered by src/theme/Footer, which also reads `title`, `tagline` and `customFields.githubUrl`.
+      // Rendered by the theme (theme/Footer), which also reads `title`, `tagline` and the preset's `githubUrl`.
       links: sections.map(({label, to}) => ({label, to})),
     },
     prism: {

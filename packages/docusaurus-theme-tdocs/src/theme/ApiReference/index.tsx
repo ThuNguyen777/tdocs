@@ -1,11 +1,12 @@
-// Route component of the Scalar wrapper plugin (issue 0015). Replaces @scalar/docusaurus' own component, which only
-// works when its script was already injected into every page; this one loads the script when the API page opens.
+// Route component of the Scalar wrapper plugin (issue 0015), reached as `@theme/ApiReference` so no file path lands in
+// the public bundle and a project can swizzle it. Replaces @scalar/docusaurus' own component, which only works when its
+// script was already injected into every page; this one loads the script when the API page opens.
 import React, {useEffect, useRef, useState, type ReactNode} from 'react';
 import Layout from '@theme/Layout';
 import {translate} from '@docusaurus/Translate';
 // Maps Scalar's variables onto Infima's, so Scalar follows the site palette and colour mode.
 import '@scalar/docusaurus/dist/theme.css';
-import {parseConfiguration} from './configuration.ts';
+import {parseConfiguration} from '../../plugins/scalar-api-reference/configuration.ts';
 
 type ScalarApp = {destroy?: () => void};
 type ScalarGlobal = {createApiReference: (element: HTMLElement, configuration: unknown) => ScalarApp};

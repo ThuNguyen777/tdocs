@@ -10,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "strict": true
   },
-  "exclude": [".docusaurus", "build"]
+  "exclude": [".docusaurus", "build", "packages/*/lib", "tests/fixtures"]
 }

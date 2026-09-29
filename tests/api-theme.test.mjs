@@ -9,11 +9,11 @@ import {fileURLToPath} from 'node:url';
 import {importTs} from './helpers/import-ts.mjs';
 
 const siteDir = fileURLToPath(new URL('..', import.meta.url));
-const iconDir = join(siteDir, 'src', 'icons');
-const layoutApi = readFileSync(join(siteDir, 'src', 'css', 'layout-api.css'), 'utf8');
+const iconDir = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'icons');
+const layoutApi = readFileSync(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'css', 'layout-api.css'), 'utf8');
 
-const {withTemplateDefaults, sidebarIconCss, checkOptions} = await importTs('src/plugins/scalar-api-reference/options.ts');
-const {default: scalarApiReference} = await importTs('src/plugins/scalar-api-reference/index.ts');
+const {withTemplateDefaults, sidebarIconCss, checkOptions} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/options.ts');
+const {default: scalarApiReference} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/index.ts');
 
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 

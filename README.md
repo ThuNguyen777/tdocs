@@ -1,8 +1,9 @@
 # TDocs template
 
 A documentation site template: Docusaurus renders the docs, a self-hosted Scalar renders the API reference on `/api`,
-and both read one set of design tokens (`src/css/tokens.css`). TDocs is the demo brand; a project adopting the
-template replaces the brand, the content and the OpenAPI file and keeps the look.
+and both read one set of design tokens. The look is the package `docusaurus-theme-tdocs` in `packages/docusaurus-theme-tdocs/` (tokens in
+`src/css/tokens.css`); this site is its example and installs it like any project would. TDocs is the demo brand; a
+project adopting the template replaces the brand, the content and the OpenAPI file and keeps the look.
 
 ## Commands
 
@@ -13,8 +14,9 @@ Docusaurus plugin and broke the build (issue 0008).
 |---|---|
 | `npm ci` | Install the locked versions |
 | `npx playwright install chromium` | Browser for the end-to-end tests, once per machine |
-| `npm start` | Dev server. Do not measure layout here, and search has no results here (the index is written by `build`) |
-| `npm run build` | Static site into `build/` |
+| `npm run build:theme` | Build the theme package: `packages/docusaurus-theme-tdocs/src` → `lib/` (`build` and `start` run it first) |
+| `npm start` | Dev server. Do not measure layout here, and search has no results here (the index is written by `build`). A theme change needs a restart: the package is rebuilt only at start |
+| `npm run build` | Theme package, then the static site into `build/` |
 | `npm test` | Static checks on `build/` and `package.json` — needs a fresh build |
 | `npm run test:e2e` | Playwright against the built site on `127.0.0.1:3210` |
 | `npm run verify` | typecheck → build → test → test:e2e, stops at the first failure |
@@ -22,18 +24,18 @@ Docusaurus plugin and broke the build (issue 0008).
 
 ## Adopting the template in another project
 
-There is no package yet: a project copies the files. A fix made here later does **not** reach a project that
-already copied — it has to copy the changed files again.
+The package is not on npm yet: a project copies the package folder and installs it from there. A fix made here later
+does **not** reach a project that already copied — it has to copy the folder again. Publishing is planned. Options, requirements and traps: [`packages/docusaurus-theme-tdocs/README.md`](packages/docusaurus-theme-tdocs/README.md).
 
 ### 1. Copy
 
 | Copy | Leave behind |
 |---|---|
-| `src/` except `src/pages/` — tokens, layout CSS, components, theme overrides, icons, illustration, the Scalar plugin | `content/` — the TDocs pages |
-| `package.json` dependencies, with the exact versions | `src/pages/` — write the project's own home redirect and extra pages |
+| `packages/docusaurus-theme-tdocs/` — the theme package: tokens, layout CSS, components, theme overrides, icons, illustration, the Scalar plugin, the preset | `content/` — the TDocs pages |
+| `package.json` dependencies with the exact versions, `"docusaurus-theme-tdocs": "file:packages/docusaurus-theme-tdocs"`, the `build:theme`, `build` and `start` scripts, and `browserslist` (without it the CSS minifier rewrites cascade layers and Infima beats the theme) | `src/pages/` — write the project's own home redirect and extra pages |
 | `tsconfig.json` | `sidebars.ts` — write the project's own (see step 3) |
 | `docusaurus.config.ts` as the starting point | `openapi/tdocs.yaml`, `static/img/*` — the demo spec, logo and favicon |
-| `i18n/vi/code.json` when the site is in Vietnamese | `tests/`, `e2e/` — most of them check TDocs pages by name |
+| — (the labels, English and Vietnamese, ship with the package) | `tests/`, `e2e/` — most of them check TDocs pages by name |
 
 ### 2. Change the config
 
@@ -41,14 +43,14 @@ already copied — it has to copy the changed files again.
 |---|---|
 | `title`, `tagline`, `favicon`, `navbar.logo` | The project's brand; logo and favicon files go in `static/img/` |
 | `sections` | The navbar and footer links, in order |
-| `customFields.githubUrl` | The repository URL; remove the key to hide every GitHub link |
+| Preset `githubUrl` | The repository URL; leave it out to hide every GitHub link |
 | `url`, `baseUrl` | Where the site is served; run `npm run clear` after changing `baseUrl` |
-| Search plugin `docsDir`, `docsRouteBasePath` | The content folder and its route |
-| Scalar plugin `route`, `spec`, `sidebarIcons` | The API page path, the OpenAPI file, and the icon of each sidebar group |
-| `i18n.defaultLocale`, `i18n.locales` | `'vi'` and `['vi']` for a Vietnamese site — every label the template adds is translated (checked by building the template with `vi`) |
+| Preset `search` (`docsDir`, `docsRouteBasePath`) | The content folder and its route; `search: false` for no search |
+| Preset `api` (`route`, `spec`, `sidebarIcons`) | The API page path, the OpenAPI file, and the icon of each sidebar group; leave `api` out for no API page |
+| `i18n.defaultLocale`, `i18n.locales` | `'vi'` and `['vi']` for a Vietnamese site — every label the template adds is translated by the package |
 | Search plugin `language` | `['en', 'vi']` for Vietnamese content — the Vietnamese stemmer ships with the plugin; search results in Vietnamese are not tested yet |
 
-Never rename a token variable in `src/css/tokens*.css`: the names are the contract every component reads. Rebranding
+Never rename a token variable in the package's `src/css/tokens*.css`: the names are the contract every component reads. Rebranding
 means changing values, in `tokens.css` and `tokens.json` together (a test fails when they drift).
 
 ### 3. Content and sidebar
@@ -56,9 +58,9 @@ means changing values, in `tokens.css` and `tokens.json` together (a test fails 
 - `.md` files are read as plain Markdown, `.mdx` files as MDX (`markdown.format: 'detect'`). Existing Markdown written
   for GitHub builds as it is; rename a page to `.mdx` to use the content blocks (`Callout`, `Card`, `Steps`, `Button`).
 - Write `sidebars.ts` by hand. An autogenerated sidebar labels groups with folder names.
-- A sidebar item gets its icon from `className: 'sidebar-icon--<icon file name>'`; all 42 icons in `src/icons/` are
+- A sidebar item gets its icon from `className: 'sidebar-icon--<icon file name>'`; all 42 icons in the package's `src/icons/` are
   drawable. An item with no icon class, or naming an icon that is not in the pack, shows no icon and keeps its label in
-  line with the others. Adding an SVG to `src/icons/` also needs its rule in `src/css/layout-sidebar.css` —
+  line with the others. Adding an SVG to the package's `src/icons/` also needs its rule in its `src/css/layout-sidebar.css` —
   `tests/sidebar-icons.test.mjs` names any icon without one.
 
 ### 4. Diagrams

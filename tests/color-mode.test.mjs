@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {importTs} from './helpers/import-ts.mjs';
 
-const {nextMode} = await importTs('src/components/ColorModeButton/nextMode.ts');
+const {nextMode} = await importTs('packages/docusaurus-theme-tdocs/src/components/ColorModeButton/nextMode.ts');
 
 test('light switches to dark', () => {
   assert.equal(nextMode('light'), 'dark');

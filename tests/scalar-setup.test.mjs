@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join, posix, relative, sep, win32} from 'node:path';
+import {join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {importTs} from './helpers/import-ts.mjs';
 
@@ -14,8 +14,8 @@ const buildDir = join(siteDir, 'build');
 const SCALAR_VERSION = '1.69.0';
 const SCRIPT_BYTES = readFileSync(join(siteDir, 'node_modules/@scalar/api-reference/dist/browser/standalone.js'));
 
-const {scriptPath, withTemplateDefaults, readOpenApiDocument, checkOptions, sitePath} = await importTs('src/plugins/scalar-api-reference/options.ts');
-const {default: scalarApiReference} = await importTs('src/plugins/scalar-api-reference/index.ts');
+const {scriptPath, withTemplateDefaults, readOpenApiDocument, checkOptions} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/options.ts');
+const {default: scalarApiReference} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/index.ts');
 
 const scratch = mkdtempSync(join(tmpdir(), 'scalar-0015-'));
 const specFile = (name, text) => {
@@ -291,38 +291,9 @@ test('one exact route at the configured path, rendered by the template component
   assert.equal(rest.length, 0);
   assert.equal(route.path, '/api');
   assert.equal(route.exact, true);
-  assert.match(route.component.split(sep).join('/'), /src\/plugins\/scalar-api-reference\/ApiReference\.tsx$/);
+  // A theme alias, not a file path: Docusaurus writes the component's module path into the public bundle.
+  assert.equal(route.component, '@theme/ApiReference');
   assert.equal(route.scalarScript, '/scalar/1.69.0/standalone.js');
-});
-
-// ---------------------------------------------------------------- route component path (no machine path in the bundle)
-
-// Docusaurus writes the route component's module path into the public main.<hash>.js as given.
-test('in this site the route component is the @site path of the template component, not an absolute path', async () => {
-  const [route] = await routesOf(scalarApiReference({...context(), siteDir}, {route: '/api', spec: specFile('site-path.yaml', MINIMAL)}));
-  assert.equal(route.component, '@site/src/plugins/scalar-api-reference/ApiReference.tsx');
-});
-
-test('sitePath: a file inside the site becomes @site/ plus its forward-slash path (Windows rules)', () => {
-  assert.equal(sitePath('C:/site/src/A.tsx', 'C:/site', win32), '@site/src/A.tsx');
-});
-
-test('sitePath: a file outside the site on the same drive becomes @site/../… (Windows rules)', () => {
-  assert.equal(sitePath('C:/repo/node_modules/theme/A.tsx', 'C:/repo/apps/docs', win32), '@site/../../node_modules/theme/A.tsx');
-});
-
-test('sitePath: a file on another drive has no relative path and is passed through unchanged (Windows rules)', () => {
-  assert.equal(sitePath('D:/store/theme/A.tsx', 'C:/site', win32), 'D:/store/theme/A.tsx');
-});
-
-test('sitePath: inside and outside the site under POSIX rules', () => {
-  assert.equal(sitePath('/work/site/src/A.tsx', '/work/site', posix), '@site/src/A.tsx');
-  assert.equal(sitePath('/work/node_modules/theme/A.tsx', '/work/site', posix), '@site/../node_modules/theme/A.tsx');
-});
-
-test('sitePath: a site folder given with a trailing separator gives the same result', () => {
-  assert.equal(sitePath('/work/site/src/A.tsx', '/work/site/', posix), '@site/src/A.tsx');
-  assert.equal(sitePath('C:/site/src/A.tsx', 'C:/site/', win32), '@site/src/A.tsx');
 });
 
 test('the route carries the document and the outbound-off defaults in its configuration', async () => {
@@ -417,8 +388,16 @@ test('E7: no built HTML page loads the Scalar script or anything from a CDN', ()
   assert.deepEqual(offenders, []);
 });
 
-test('R3: the template plugin never names TDocs or a sample endpoint', () => {
-  const dir = join(siteDir, 'src', 'plugins', 'scalar-api-reference');
-  const offenders = readdirSync(dir).filter((name) => /tdocs|\/users|openapi\/tdocs/i.test(readFileSync(join(dir, name), 'utf8')));
+test('R3: the template plugin and its page component never name TDocs or a sample endpoint', () => {
+  const src = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src');
+  const dir = join(src, 'plugins', 'scalar-api-reference');
+  const files = [...readdirSync(dir).map((name) => join(dir, name)), join(src, 'theme', 'ApiReference', 'index.tsx')];
+  const offenders = files.filter((file) => /tdocs|\/users|openapi\/tdocs/i.test(readFileSync(file, 'utf8'))).map((file) => relative(src, file));
   assert.deepEqual(offenders, []);
+});
+
+test('the built bundle names the API page component by its theme alias, never by a file path', () => {
+  const js = walk(join(buildDir, 'assets', 'js')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(f, 'utf8')).join('\n');
+  assert.ok(js.includes('@theme/ApiReference'), 'no @theme/ApiReference in the bundle — run `npm run build` first');
+  assert.deepEqual([...js.matchAll(/[^"'\s]*ApiReference\.(?:js|tsx)/g)].map((m) => m[0]), []);
 });

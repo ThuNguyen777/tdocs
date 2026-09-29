@@ -1,4 +1,4 @@
-import ComponentTypes from '@theme-original/NavbarItem/ComponentTypes';
+import ComponentTypes from '@theme-init/NavbarItem/ComponentTypes';
 import NavbarThemeIcon from '../../components/NavbarThemeIcon';
 import NavbarAvatar from '../../components/NavbarAvatar';
 

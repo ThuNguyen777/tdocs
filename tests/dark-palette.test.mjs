@@ -6,7 +6,7 @@ import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-const cssDir = fileURLToPath(new URL('../src/css', import.meta.url));
+const cssDir = fileURLToPath(new URL('../packages/docusaurus-theme-tdocs/src/css', import.meta.url));
 const read = (f) => readFileSync(join(cssDir, f), 'utf8');
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 

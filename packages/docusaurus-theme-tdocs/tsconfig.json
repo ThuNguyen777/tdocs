@@ -1,0 +1,20 @@
+// Compiles src/ to lib/ (scripts/build.mjs). JSX is compiled away and `./x.ts` imports become `./x.js`, so lib/ is plain
+// JavaScript that Docusaurus can load from node_modules under npm and pnpm (story "package-theme-npm", issue 10).
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "rootDir": "src",
+    "outDir": "lib",
+    "declaration": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "rewriteRelativeImportExtensions": true,
+    "types": ["node", "@docusaurus/module-type-aliases", "@docusaurus/theme-classic"]
+  },
+  "include": ["src"]
+}

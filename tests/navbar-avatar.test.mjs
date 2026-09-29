@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {importTs} from './helpers/import-ts.mjs';
 
-const {getAvatarInitial} = await importTs('src/components/NavbarAvatar/initial.ts');
+const {getAvatarInitial} = await importTs('packages/docusaurus-theme-tdocs/src/components/NavbarAvatar/initial.ts');
 
 test('a configured letter is shown', () => {
   assert.equal(getAvatarInitial('N'), 'N');

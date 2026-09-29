@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {importTs} from './helpers/import-ts.mjs';
 
 const siteDir = fileURLToPath(new URL('..', import.meta.url));
-const iconsDir = join(siteDir, 'src', 'icons');
+const iconsDir = join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'icons');
 const buildDir = join(siteDir, 'build');
 const PREFIX = 'sidebar-icon--';
 
@@ -88,7 +88,7 @@ test('every sidebar page carries the icon read off the mockup', () => {
 // ---------------------------------------------------------------- A9 / E3
 
 test('A9: every sidebar-icon class has an icon file and a CSS rule pointing at that file', () => {
-  const css = readFileSync(join(siteDir, 'src', 'css', 'layout-sidebar.css'), 'utf8');
+  const css = readFileSync(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'css', 'layout-sidebar.css'), 'utf8');
   const rules = iconRules(css);
   const problems = [];
   for (const name of new Set(items.flatMap(({className}) => iconClasses(className)))) {
@@ -113,7 +113,7 @@ test('0026 A2: the pack holds the 42 outline icons (the folder is read, not trus
 });
 
 test('0026 A2: every icon of the pack has exactly one sidebar rule pointing at its own file', () => {
-  const css = readFileSync(join(siteDir, 'src', 'css', 'layout-sidebar.css'), 'utf8');
+  const css = readFileSync(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'css', 'layout-sidebar.css'), 'utf8');
   const counts = new Map();
   for (const m of css.matchAll(/\.sidebar-icon--([\w-]+)\s*>\s*\.menu__link::before\s*\{([^}]*)\}/g)) counts.set(m[1], (counts.get(m[1]) ?? 0) + 1);
   const rules = iconRules(css);
@@ -127,7 +127,7 @@ test('0026 A2: every icon of the pack has exactly one sidebar rule pointing at i
 });
 
 test('0026 E6: the old logo brand-mark gets no sidebar rule', () => {
-  const css = readFileSync(join(siteDir, 'src', 'css', 'layout-sidebar.css'), 'utf8');
+  const css = readFileSync(join(siteDir, 'packages', 'docusaurus-theme-tdocs', 'src', 'css', 'layout-sidebar.css'), 'utf8');
   assert.equal(iconRules(css).has('brand-mark'), false);
 });
 

@@ -11,9 +11,9 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {importTs} from './helpers/import-ts.mjs';
 
-const MODULE = 'src/plugins/scalar-api-reference/configuration.ts';
+const MODULE = 'packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/configuration.ts';
 const {parseConfiguration} = await importTs(MODULE);
-const {default: scalarApiReference} = await importTs('src/plugins/scalar-api-reference/index.ts');
+const {default: scalarApiReference} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/index.ts');
 const modulePath = fileURLToPath(new URL(`../${MODULE}`, import.meta.url));
 
 /** Runs parseConfiguration(source) in a Node process where eval and new Function throw EvalError. */

@@ -1,4 +1,5 @@
-// Every package the site code imports must be a direct dependency of website/package.json.
+// Every package the code imports must be declared by the manifest that ships it: the site's imports in
+// website/package.json, the theme package's imports in packages/docusaurus-theme-tdocs/package.json.
 // npm hoists transitive packages, so an undeclared import still builds here; pnpm links only declared packages, so
 // the same import fails to build in a pnpm project (measured 2026-09-17: `@docusaurus/theme-common` and
 // `@docusaurus/plugin-content-docs/client` → "Module not found" in a pnpm 9.1.0 workspace).
@@ -10,7 +11,9 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const siteDir = fileURLToPath(new URL('..', import.meta.url));
-const pkg = JSON.parse(readFileSync(join(siteDir, 'package.json'), 'utf8'));
+const packageDir = join(siteDir, 'packages', 'docusaurus-theme-tdocs');
+const sitePkg = JSON.parse(readFileSync(join(siteDir, 'package.json'), 'utf8'));
+const themePkg = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
 
 const SOURCE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 
@@ -26,6 +29,7 @@ const siteFiles = () => [
   join(siteDir, 'docusaurus.config.ts'),
   join(siteDir, 'sidebars.ts'),
 ];
+const packageFiles = () => walk(join(packageDir, 'src')).filter((file) => SOURCE.test(file));
 
 // `@docusaurus/Link`, `@docusaurus/router`, … are aliases Docusaurus resolves to its own client exports, not packages.
 const CORE_CLIENT_ALIASES = new Set(
@@ -44,11 +48,11 @@ function packageOf(specifier) {
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
 }
 
-/** Packages imported by the site code, split into runtime imports and type-only imports. */
-function scanImports() {
+/** Packages imported by the given files, split into runtime imports and type-only imports. */
+function scanImports(files) {
   const runtime = new Set();
   const typeOnly = new Set();
-  for (const file of siteFiles()) {
+  for (const file of files) {
     const source = readFileSync(file, 'utf8');
     for (const [, kind, specifier] of source.matchAll(/^\s*(?:import|export)\s+(type\s+)?[^;'"]*?\bfrom\s+['"]([^'"]+)['"]/gm)) {
       const name = packageOf(specifier);
@@ -66,26 +70,52 @@ function scanImports() {
   return {runtime, typeOnly};
 }
 
+// ---------------------------------------------------------------- the example site
+
 test('the scan sees each import form the site code uses', () => {
-  const {runtime, typeOnly} = scanImports();
-  // Hand-picked from the source: a named import (theme/Footer), a subpath import (theme/DocItem/TOC/Desktop),
-  // a default import (plugins/scalar-api-reference), a require.resolve() call (docusaurus.config.ts), a type import.
-  for (const name of ['@docusaurus/theme-common', '@docusaurus/plugin-content-docs', '@scalar/docusaurus', '@fontsource-variable/inter']) {
-    assert.ok(runtime.has(name), `scan missed runtime import of ${name}`);
-  }
+  const {runtime, typeOnly} = scanImports(siteFiles());
+  // Hand-picked from the source: a named runtime import (prism-react-renderer in docusaurus.config.ts), type imports.
+  assert.ok(runtime.has('prism-react-renderer'), 'scan missed the runtime import of prism-react-renderer');
   assert.ok(typeOnly.has('@docusaurus/types'), 'scan missed the type-only import of @docusaurus/types');
-  assert.ok(!runtime.has('@docusaurus/Link') && !runtime.has('@theme-original/MDXComponents'), 'an alias was taken for a package');
+  assert.ok(typeOnly.has('docusaurus-theme-tdocs'), 'scan missed the type-only import of the theme package');
 });
 
 test('every package the site code imports at runtime is listed in dependencies', () => {
-  const {runtime} = scanImports();
-  const undeclared = [...runtime].filter((name) => !(name in (pkg.dependencies ?? {}))).sort();
+  const {runtime} = scanImports(siteFiles());
+  const undeclared = [...runtime].filter((name) => !(name in (sitePkg.dependencies ?? {}))).sort();
   assert.deepEqual(undeclared, []);
 });
 
 test('every package imported only for types is listed in dependencies or devDependencies', () => {
-  const {runtime, typeOnly} = scanImports();
-  const declared = {...pkg.dependencies, ...pkg.devDependencies};
+  const {runtime, typeOnly} = scanImports(siteFiles());
+  const declared = {...sitePkg.dependencies, ...sitePkg.devDependencies};
+  const undeclared = [...typeOnly].filter((name) => !runtime.has(name) && !(name in declared)).sort();
+  assert.deepEqual(undeclared, []);
+});
+
+// ---------------------------------------------------------------- the theme package
+
+test('the scan sees each import form the theme package uses', () => {
+  const {runtime, typeOnly} = scanImports(packageFiles());
+  // A named import (theme/Footer), a subpath import (theme/DocItem/TOC/Desktop), a default import (the Scalar plugin),
+  // a require.resolve() call (index.ts fonts), a bare CSS import (theme/ApiReference), a type import.
+  for (const name of ['@docusaurus/theme-common', '@docusaurus/plugin-content-docs', '@scalar/docusaurus', '@fontsource-variable/inter', 'clsx']) {
+    assert.ok(runtime.has(name), `scan missed runtime import of ${name}`);
+  }
+  assert.ok(typeOnly.has('@docusaurus/types'), 'scan missed the type-only import of @docusaurus/types');
+  assert.ok(!runtime.has('@docusaurus/Link') && !runtime.has('@theme-init/MDXComponents'), 'an alias was taken for a package');
+});
+
+test('every package the theme package imports at runtime is a dependency or a peer dependency of it', () => {
+  const {runtime} = scanImports(packageFiles());
+  const declared = {...themePkg.dependencies, ...themePkg.peerDependencies};
+  const undeclared = [...runtime].filter((name) => !(name in declared)).sort();
+  assert.deepEqual(undeclared, []);
+});
+
+test('every package the theme package imports only for types is declared by it', () => {
+  const {runtime, typeOnly} = scanImports(packageFiles());
+  const declared = {...themePkg.dependencies, ...themePkg.peerDependencies, ...themePkg.devDependencies};
   const undeclared = [...typeOnly].filter((name) => !runtime.has(name) && !(name in declared)).sort();
   assert.deepEqual(undeclared, []);
 });

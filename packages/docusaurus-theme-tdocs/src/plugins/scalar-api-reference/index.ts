@@ -9,7 +9,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {LoadContext, Plugin} from '@docusaurus/types';
 import scalarDocusaurusModule from '@scalar/docusaurus';
-import {checkOptions, readOpenApiDocument, scriptPath, sidebarIconCss, sitePath, withTemplateDefaults} from './options.ts';
+import {checkOptions, readOpenApiDocument, scriptPath, sidebarIconCss, withTemplateDefaults} from './options.ts';
 
 export type {ScalarApiReferenceOptions} from './options.ts';
 
@@ -51,10 +51,11 @@ export default function scalarApiReference(context: LoadContext, rawOptions: unk
     loadContent: inner.loadContent as Plugin['loadContent'],
 
     async contentLoaded(args) {
-      // `@site/…`, not an absolute path: the component path ends up in the public bundle (sitePath in options.ts).
-      const component = sitePath(join(here, 'ApiReference.tsx'), context.siteDir);
+      // A theme alias, not a file path: Docusaurus writes the route component's module path into the public bundle, and
+      // a file path there named the build machine (and, under pnpm, the store folder). The component ships with the
+      // theme of this package (theme/ApiReference), which the preset always loads with this plugin.
       const addRoute = (route: Record<string, unknown>) =>
-        args.actions.addRoute({...(route as Parameters<typeof args.actions.addRoute>[0]), component, scalarScript: script});
+        args.actions.addRoute({...(route as Parameters<typeof args.actions.addRoute>[0]), component: '@theme/ApiReference', scalarScript: script});
       await inner.contentLoaded({...args, actions: {...args.actions, addRoute}} as Parameters<AnyPlugin['contentLoaded']>[0]);
     },
 
