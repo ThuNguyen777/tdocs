@@ -183,6 +183,12 @@ test('with cascade layers off, browserslist is not checked', () => {
 
 // ---------------------------------------------------------------- package manifest
 
+test('the CHANGELOG has an entry for the version in package.json', () => {
+  const {version} = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
+  const headings = readFileSync(join(packageDir, 'CHANGELOG.md'), 'utf8').split('\n').filter((line) => line.startsWith('## '));
+  assert.ok(headings.some((line) => line.split(' ')[1] === version), `no "## ${version}" heading in CHANGELOG.md: ${headings.join(' | ')}`);
+});
+
 test('the manifest carries name, version, licence, author, repository and the files to publish', () => {
   const pkg = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'docusaurus-theme-tdocs');
@@ -191,7 +197,7 @@ test('the manifest carries name, version, licence, author, repository and the fi
   assert.equal(pkg.author, 'Roy Nguyen');
   assert.equal(pkg.private, undefined);
   assert.deepEqual(pkg.repository, {type: 'git', url: 'git+https://github.com/ThuNguyen777/tdocs.git', directory: 'packages/docusaurus-theme-tdocs'});
-  assert.deepEqual(pkg.files, ['lib', 'src']);
+  assert.deepEqual(pkg.files, ['lib', 'src', 'CHANGELOG.md']);
   assert.match(readFileSync(join(packageDir, 'LICENSE'), 'utf8'), /MIT License[\s\S]*Copyright \(c\) 2026 Roy Nguyen/);
   assert.match(readFileSync(join(packageDir, 'README.md'), 'utf8'), /docusaurus-theme-tdocs\/preset/);
 });

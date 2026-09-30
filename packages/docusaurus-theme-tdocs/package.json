@@ -31,7 +31,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20.0"
