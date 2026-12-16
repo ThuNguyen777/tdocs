@@ -11,8 +11,8 @@
   --search-local-hit-background: var(--color-bg-card);
   --search-local-hit-color: var(--color-text-body);
   --search-local-hit-shadow: none;
-  --search-local-hit-active-color: var(--color-text-inverse);
-  --search-local-highlight-color: var(--color-brand-800);
+  --search-local-hit-active-color: var(--search-hit-active-color);
+  --search-local-highlight-color: var(--color-brand-800);  /* fill of the selected row, and matched letters of the others */
   --search-local-muted-color: var(--color-text-secondary);
   --search-local-input-active-border-color: var(--color-brand-600);
   --search-local-spacing: var(--space-12);
@@ -83,6 +83,42 @@
     padding: var(--search-kbd-padding);
     border-radius: var(--search-kbd-radius);
     background-color: var(--search-kbd-bg);
+  }
+}
+
+/*
+ * Phones and tablets: Docusaurus pins the search box to the navbar's right edge, where the light/dark button is now. In the
+ * row they sit side by side, and the site name gives way when the box grows under the finger. The button stays on the right:
+ * pressing it while the box is in use shrinks the box, and a button on its left would slide away before the finger is up.
+ */
+@media (max-width: 996px) {
+  /* Closer than on a wide screen: at 320px the growing box would reach the logo. */
+  .navbar__items--right {
+    --navbar-item-gap-search: var(--space-12);
+  }
+
+  .navbar__items--right > :has(.navbar__search) {
+    position: static;
+  }
+
+  /* The suggestions hang from the right end of the box, almost as wide as the screen: without this their left side is cut
+     off. They move right by the room the button takes (gap, icon, the disc around it), back to the navbar's edge. */
+  .navbar__items--right > :has(.navbar__search):has(~ button) .navbar__search [role='listbox'] {
+    margin-right: calc(-1 * (var(--navbar-item-gap-search) + (var(--navbar-icon-size) + var(--navbar-icon-bg-size)) / 2));
+  }
+}
+
+/* Between a phone and a wide screen the plugin already shows the shortcut hint, but Docusaurus leaves the box only 9rem:
+   the hint sat on top of the placeholder. Same width as on a wide screen, with the hint's room kept free. */
+@media (min-width: 577px) and (max-width: 996px) {
+  .navbar__search .navbar__search-input {
+    width: var(--search-width-docs);
+    padding-right: var(--search-hint-reserve);
+  }
+
+  /* The plugin only does this up to 576px; its 560px list is wider than the smallest of these screens. */
+  .navbar__search [role='listbox'] {
+    max-width: calc(100vw - var(--ifm-navbar-padding-horizontal) * 2);
   }
 }
 

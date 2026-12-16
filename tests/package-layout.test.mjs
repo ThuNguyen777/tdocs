@@ -41,7 +41,7 @@ test('the package holds the whole theme layer', () => {
       theme: count('theme', /./),
       plugin: count('plugins/scalar-api-reference', /\.ts$/),
     },
-    {icons: 43, css: 15, images: 1, components: 15, theme: 10, plugin: 3},
+    {icons: 44, css: 15, images: 1, components: 15, theme: 12, plugin: 3},
   );
 });
 

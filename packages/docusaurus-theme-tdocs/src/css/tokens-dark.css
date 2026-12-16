@@ -77,6 +77,7 @@ html[data-theme='dark'] {
   --search-bg: #141C19;
   --search-color: #8E9C96;
   --search-kbd-bg: #1E2925;
+  --search-hit-active-color: #0E1412;  /* the selected row is filled with --color-brand-800, light here */
 
   /* sidebar */
   --sidebar-item-color: #A7B4AE;
@@ -86,7 +87,12 @@ html[data-theme='dark'] {
   --btn-primary-bg: #237A4E;
   --btn-primary-bg-hover: #1D6A43;
   --btn-secondary-bg: #141C19;
+  --btn-dark-color: #0E1412;  /* --btn-dark-bg is the text colour, which turns light here */
   --badge-method-bg: #237A4E;
+  --badge-method-bg-post: #2F62D9;
+  --badge-method-bg-put: #94600F;
+  --badge-method-bg-patch: #94600F;
+  --badge-method-bg-delete: #BC3E4A;
 
   /* tabs and tables */
   --tab-color: #A3B0AA;

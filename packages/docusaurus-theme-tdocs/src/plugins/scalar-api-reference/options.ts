@@ -74,7 +74,6 @@ const TEMPLATE_LOOK = {
   hideModels: true,
   documentDownloadType: 'none',
   showDeveloperTools: 'never',
-  showToolbar: 'never',
   defaultHttpClient: {targetKey: 'shell', clientKey: 'curl'},
   hiddenClients: {
     ...Object.fromEntries(OTHER_TARGETS.map((target) => [target, true])),
@@ -128,6 +127,33 @@ export function readOpenApiDocument(file: string): Configuration {
     );
   }
   return document;
+}
+
+/**
+ * Title and description of the API page (browser tab, search results), from the document's `info`. The description is
+ * `info.summary` when there is one, else the first paragraph of `info.description` without its Markdown marks.
+ */
+export function pageMetadata(document: Configuration): {pageTitle?: string; pageDescription?: string} {
+  const info = isObject(document.info) ? document.info : {};
+  const text = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined);
+  return {pageTitle: text(info.title), pageDescription: text(info.summary) ?? firstParagraph(text(info.description))};
+}
+
+function firstParagraph(markdown = ''): string | undefined {
+  const paragraphs = markdown
+    .replace(/^(```|~~~)[\s\S]*?^\1.*$/gm, '') // code blocks
+    .replace(/^#{1,6}\s.*$/gm, '') // headings
+    .split(/\n\s*\n/)
+    .map((block) =>
+      block
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1') // links → their text
+        .replace(/<[^>]+>/g, '')
+        .replace(/\*+|`+|__/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
+  return paragraphs.find((paragraph) => paragraph !== '');
 }
 
 const MAX_LISTED_REFS = 5;

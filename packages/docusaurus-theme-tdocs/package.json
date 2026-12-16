@@ -1,6 +1,6 @@
 {
   "name": "docusaurus-theme-tdocs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TDocs look for Docusaurus: design tokens, docs shell, content blocks, Mermaid colours, local search styling and a self-hosted Scalar API page",
   "keywords": [
     "docusaurus",
@@ -66,6 +66,9 @@
     "react-dom": "19.3.0"
   },
   "peerDependenciesMeta": {
+    "@docusaurus/theme-mermaid": {
+      "optional": true
+    },
     "@scalar/api-reference": {
       "optional": true
     },

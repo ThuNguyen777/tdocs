@@ -18,7 +18,7 @@ export type PresetOptions = ClassicOptions & {
   githubUrl?: string;
   /** Options of @easyops-cn/docusaurus-search-local; `false` leaves search out. */
   search?: false | Record<string, unknown>;
-  /** Mermaid diagrams (~660 KB more JavaScript on every page); `false` leaves them out. */
+  /** Mermaid diagrams (~660 KB more JavaScript on every page; needs @docusaurus/theme-mermaid). `false` leaves them out. */
   mermaid?: boolean;
   /** The API page (needs @scalar/docusaurus and @scalar/api-reference installed). Left out: no API page. */
   api?: ScalarApiReferenceOptions;
@@ -26,9 +26,18 @@ export type PresetOptions = ClassicOptions & {
 
 const THEME = 'docusaurus-theme-tdocs';
 const PRESET = 'docusaurus-theme-tdocs/preset';
+const MERMAID = '@docusaurus/theme-mermaid';
 const THEME_KEYS = ['customCss', 'githubUrl'];
 const CLASSIC_KEYS = ['debug', 'docs', 'blog', 'pages', 'sitemap', 'svgr', 'theme', 'googleAnalytics', 'gtag', 'googleTagManager'];
 const PRESET_KEYS = [...CLASSIC_KEYS, 'githubUrl', 'search', 'mermaid', 'api'];
+
+const isHttpUrl = (value: string): boolean => {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol);
+  } catch {
+    return false;
+  }
+};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -53,7 +62,21 @@ export function validateThemeOptions(raw: unknown): NormalizedThemeOptions {
     throw new Error(`${THEME}: option \`githubUrl\` must be a string (the repository URL), or left out for no link`);
   }
   const githubUrl = typeof options.githubUrl === 'string' && options.githubUrl.trim() !== '' ? options.githubUrl.trim() : undefined;
+  if (githubUrl !== undefined && !isHttpUrl(githubUrl)) {
+    throw new Error(`${THEME}: option \`githubUrl\` must be a full address like https://github.com/org/repo, got "${githubUrl}"`);
+  }
   return {customCss: customCss as string[], githubUrl};
+}
+
+/** The Mermaid theme, or nothing with `mermaid: false`. It is an optional peer: say what to install when it is missing. */
+export function mermaidTheme(enabled: boolean | undefined, resolve: (name: string) => string): string[] {
+  if (enabled === false) return [];
+  try {
+    return [resolve(MERMAID)];
+  } catch (error) {
+    if ((error as {code?: string}).code !== 'MODULE_NOT_FOUND') throw error;
+    throw new Error(`${PRESET}: diagrams need ${MERMAID}. Install it in the same version as @docusaurus/core, or set \`mermaid: false\``);
+  }
 }
 
 /** Checks the preset's own keys; classic's keys pass through to classic, which checks them itself. */

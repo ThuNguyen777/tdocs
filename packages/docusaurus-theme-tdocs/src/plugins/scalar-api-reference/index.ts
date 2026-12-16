@@ -9,7 +9,7 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {LoadContext, Plugin} from '@docusaurus/types';
 import scalarDocusaurusModule from '@scalar/docusaurus';
-import {checkOptions, readOpenApiDocument, scriptPath, sidebarIconCss, withTemplateDefaults} from './options.ts';
+import {checkOptions, pageMetadata, readOpenApiDocument, scriptPath, sidebarIconCss, withTemplateDefaults} from './options.ts';
 
 export type {ScalarApiReferenceOptions} from './options.ts';
 
@@ -35,10 +35,9 @@ export default function scalarApiReference(context: LoadContext, rawOptions: unk
   const options = checkOptions(rawOptions);
   const {baseUrl} = context.siteConfig;
   const script = scriptPath(baseUrl, rendererVersion);
-  const configuration: Record<string, unknown> = {
-    ...withTemplateDefaults(options.configuration),
-    content: readOpenApiDocument(resolve(context.siteDir, options.spec)),
-  };
+  const document = readOpenApiDocument(resolve(context.siteDir, options.spec));
+  const metadata = pageMetadata(document);
+  const configuration: Record<string, unknown> = {...withTemplateDefaults(options.configuration), content: document};
   // Scalar injects `customCss` itself; the project's own CSS goes first, generated icon rules after it.
   const customCss = [configuration.customCss, sidebarIconCss(options.sidebarIcons, join(here, '..', '..', 'icons'))].filter(Boolean).join('\n');
   if (customCss) configuration.customCss = customCss;
@@ -55,7 +54,7 @@ export default function scalarApiReference(context: LoadContext, rawOptions: unk
       // a file path there named the build machine (and, under pnpm, the store folder). The component ships with the
       // theme of this package (theme/ApiReference), which the preset always loads with this plugin.
       const addRoute = (route: Record<string, unknown>) =>
-        args.actions.addRoute({...(route as Parameters<typeof args.actions.addRoute>[0]), component: '@theme/ApiReference', scalarScript: script});
+        args.actions.addRoute({...(route as Parameters<typeof args.actions.addRoute>[0]), component: '@theme/ApiReference', scalarScript: script, ...metadata});
       await inner.contentLoaded({...args, actions: {...args.actions, addRoute}} as Parameters<AnyPlugin['contentLoaded']>[0]);
     },
 

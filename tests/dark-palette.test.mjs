@@ -74,13 +74,17 @@ test('A2: tokens-dark.json carries the same values as tokens-dark.css', () => {
 
 // ---------------------------------------------------------------- A3 / E4
 
-/** Dark value of a token: dark override first, light value otherwise, var() chains resolved through the same lookup. */
+/**
+ * Dark value of a token: dark override first, light value otherwise, var() chains resolved through the same lookup.
+ * The variables handed to Scalar and to the search plugin resolve too, so a pair can name what those two really paint with.
+ */
 function resolver() {
   const light = customProps(read('tokens.css'));
   const dark = darkBlock();
+  const maps = new Map([...customProps(read('layout-api.css')), ...customProps(read('layout-search.css'))]);
   const get = (name, depth = 0) => {
     assert.ok(depth < 20, `var() chain too deep at ${name}`);
-    const value = dark.get(name) ?? light.get(name);
+    const value = dark.get(name) ?? light.get(name) ?? maps.get(name);
     assert.ok(value !== undefined, `${name} is not declared`);
     const ref = /^var\(\s*(--[\w-]+)\s*\)$/.exec(value);
     return ref ? get(ref[1], depth + 1) : value;
@@ -104,6 +108,17 @@ const PAIRS = [
   ['--color-brand-800', '--color-bg-app'],
   // Infima's link colour is --ifm-color-primary → --color-brand-600 (custom.css).
   ['--color-brand-600', '--color-bg-app'],
+  // Issue 2026-12-16. Scalar's filled buttons, "Test Request" and "Send": at rest, then under the pointer.
+  ['--scalar-button-1-color', '--scalar-button-1'],
+  ['--scalar-button-1-color', '--scalar-button-1-hover'],
+  // The search plugin has one variable for two jobs: the fill of the selected row, and the matched letters of every other row.
+  ['--search-local-hit-active-color', '--search-local-highlight-color'],
+  ['--search-local-highlight-color', '--search-local-hit-background'],
+  // An HTTP method is drawn twice: white on a fill next to the operation title, and as coloured text in the sidebar.
+  ...['get', 'post', 'put', 'patch', 'delete'].flatMap((method) => [
+    ['--badge-method-color', `--badge-method-bg-${method}`],
+    [`--method-color-${method}`, '--color-bg-sidebar'],
+  ]),
 ];
 
 test('A3: every text/background pair reaches WCAG AA (4.5 : 1) in dark mode', () => {

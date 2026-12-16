@@ -90,6 +90,69 @@ test('A3: TOC list — 2px brand-300 rail line, 14px secondary text 38px in, 30p
   for (let i = 1; i < boxes.length; i++) near(boxes[i].y - boxes[i - 1].y, 30, 1, `TOC pitch ${i}`);
 });
 
+// Issue 2026-12-16-FE-layout-sidebar-levels-toc. Configuration has sub-headings; the Introduction mockup has none.
+test('TOC: entries are 10px apart on a page with sub-headings, the first sub-entry included', async ({page}) => {
+  await page.goto('/docs/getting-started/configuration');
+  const links = rail(page).locator('a.table-of-contents__link');
+  await expect(rail(page).locator('ul.table-of-contents ul a.table-of-contents__link').first()).toBeAttached();
+  const gaps = await links.evaluateAll((all) =>
+    all.slice(1).map((link, i) => Math.round(link.getBoundingClientRect().top - all[i].getBoundingClientRect().bottom)),
+  );
+  expect(gaps.length).toBeGreaterThan(10);
+  expect([...new Set(gaps)]).toEqual([10]);
+});
+
+test('TOC: the entry under the pointer turns green, the entry being read does not', async ({page}) => {
+  await page.goto(INTRO);
+  const read = rail(page).locator('a.table-of-contents__link--active');
+  await expect(read).toHaveText('What is TDocs?');
+  const other = rail(page).locator('a.table-of-contents__link').filter({hasText: 'Next Steps'});
+  await other.hover();
+  await expect(other).toHaveCSS('color', 'rgb(11, 104, 67)');
+  await expect(read).toHaveCSS('color', 'rgb(92, 103, 140)');
+});
+
+for (const [mode, expected] of [
+  ['light', 'rgb(247, 249, 251)'], // --color-code-bg #F7F9FB
+  ['dark', 'rgb(18, 26, 23)'], //     --color-code-bg #121A17
+] as const) {
+  test(`code blocks have the site's own background in ${mode} mode`, async ({page}) => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.goto('/docs/getting-started/configuration');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+    const block = page.locator('.theme-code-block').first();
+    await expect(block).toHaveCSS('background-color', expected);
+    await expect(block.locator('pre')).toHaveCSS('background-color', expected);
+  });
+}
+
+// Docusaurus' default fill for a highlighted line is a dark grey made for dark syntax themes, in both modes.
+// Measured on the colon, which has the syntax theme's plain text colour. The coloured words are the syntax theme's own
+// choice (`themeConfig.prism`): GitHub's light blue reaches only 2.7 on an ordinary line too.
+for (const [mode, expected] of [
+  ['light', 'rgb(223, 247, 233)'], // --color-brand-100 #DFF7E9
+  ['dark', 'rgb(20, 53, 36)'], //     --color-brand-100 #143524
+] as const) {
+  test(`plain text on a highlighted code line can be read in ${mode} mode (contrast 4.5 or more)`, async ({page}) => {
+    await page.emulateMedia({colorScheme: mode});
+    await page.goto('/docs/getting-started/configuration');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true', {timeout: 15_000}); // hydration redraws code blocks
+    const line = page.locator('.theme-code-block-highlighted-line').filter({hasText: 'runOnStart'}).first();
+    const painted = await line.evaluate((el) => {
+      const colon = [...el.querySelectorAll('span.token.punctuation')].find((span) => span.textContent === ':')!;
+      return {text: getComputedStyle(colon).color, background: getComputedStyle(el).backgroundColor};
+    });
+    const luminance = (colour: string) => {
+      const [r, g, b] = colour.match(/[\d.]+/g)!.map(Number).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const [high, low] = [luminance(painted.text), luminance(painted.background)].sort((x, y) => y - x);
+    expect((high + 0.05) / (low + 0.05), `${painted.text} on ${painted.background}`).toBeGreaterThanOrEqual(4.5);
+    expect(painted.background).toBe(expected);
+  });
+}
+
 test('A4: divider is 208 wide, soft, 24px under the list', async ({page}) => {
   await page.goto(INTRO);
   const divider = rail(page).locator('hr');

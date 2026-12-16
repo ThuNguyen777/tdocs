@@ -29,9 +29,3 @@
   width: var(--navbar-icon-size);
   height: var(--navbar-icon-size);
 }
-
-@media (max-width: 996px) {
-  .themeIcon {
-    display: none;
-  }
-}

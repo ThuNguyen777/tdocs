@@ -14,7 +14,7 @@ const buildDir = join(siteDir, 'build');
 const SCALAR_VERSION = '1.69.0';
 const SCRIPT_BYTES = readFileSync(join(siteDir, 'node_modules/@scalar/api-reference/dist/browser/standalone.js'));
 
-const {scriptPath, withTemplateDefaults, readOpenApiDocument, checkOptions} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/options.ts');
+const {scriptPath, withTemplateDefaults, readOpenApiDocument, checkOptions, pageMetadata} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/options.ts');
 const {default: scalarApiReference} = await importTs('packages/docusaurus-theme-tdocs/src/plugins/scalar-api-reference/index.ts');
 
 const scratch = mkdtempSync(join(tmpdir(), 'scalar-0015-'));
@@ -307,6 +307,48 @@ test('the route carries the document and the outbound-off defaults in its config
   assert.equal(configuration.hideTestRequestButton, false);
   assert.equal(configuration.proxyUrl, '');
   assert.deepEqual(configuration.agent, {disabled: true});
+});
+
+// Issue 2026-12-16-FE-api-page-load-cards: <title> and <meta name="description"> of the API page.
+const described = (description, more = {}) => pageMetadata({openapi: '3.1.0', info: {title: 'T', version: '1', description, ...more}}).pageDescription;
+
+test('page metadata: the title is info.title, the description the first paragraph of info.description', () => {
+  const info = {title: ' Shop API ', version: '1', description: 'Sell things\nonline.\n\nSecond paragraph.'};
+  assert.deepEqual(pageMetadata({openapi: '3.1.0', info}), {pageTitle: 'Shop API', pageDescription: 'Sell things online.'});
+});
+
+test('page metadata: info.summary wins over the description; a blank one does not', () => {
+  assert.equal(described('Long text.', {summary: 'Short text.'}), 'Short text.');
+  assert.equal(described('Long text.', {summary: '  '}), 'Long text.');
+});
+
+test('page metadata: headings, code blocks and images before the first paragraph are skipped', () => {
+  assert.equal(described('# Shop\n\n```sh\ncurl x\n\ncurl y\n```\n\n![logo](a.png)\n\nReal text.'), 'Real text.');
+  assert.equal(described('# Shop\nText right under the heading.'), 'Text right under the heading.');
+  assert.equal(described('# Shop\r\n\r\nWindows line ends.\r\n\r\nMore.'), 'Windows line ends.');
+});
+
+test('page metadata: Markdown marks are dropped, names with underscores stay whole', () => {
+  assert.equal(described('Send **bold** `user_id` to [the guide](https://x.y/a_b) <br>now.'), 'Send bold user_id to the guide now.');
+});
+
+test('page metadata: no usable description gives none, instead of an empty tag', () => {
+  for (const description of [undefined, null, '', '  \n ', 42, ['a'], '## Only a heading']) assert.equal(described(description), undefined, String(description));
+  assert.deepEqual(pageMetadata({openapi: '3.1.0'}), {pageTitle: undefined, pageDescription: undefined});
+});
+
+test('the route carries the page title and description of the document', async () => {
+  const spec = specFile('meta.yaml', 'openapi: 3.1.0\ninfo:\n  title: Shop API\n  version: v1\n  description: Sell things.\npaths: {}\n');
+  const [route] = await routesOf(scalarApiReference(context(), {route: '/api', spec}));
+  assert.equal(route.pageTitle, 'Shop API');
+  assert.equal(route.pageDescription, 'Sell things.');
+});
+
+test('the built API page has its own title and description', () => {
+  const html = readFileSync(join(siteDir, 'build', 'api', 'index.html'), 'utf8');
+  // The minifier drops attribute quotes where it can.
+  assert.match(html, /<title[^>]*>TDocs API \| TDocs<\/title>/);
+  assert.match(html, /<meta [^>]*name="?description"? content="Build games and wallets on top of TDocs\."/);
 });
 
 test('0027 A2: the plugin refuses a document with an external $ref when it is created, before any route exists', () => {

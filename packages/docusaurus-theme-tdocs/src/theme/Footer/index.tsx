@@ -54,8 +54,8 @@ export default function Footer(): ReactNode {
             <GithubIcon aria-hidden="true" />
           </Link>
         )}
-        {/* Light/dark switch (issue 0012), same component as the navbar sun. */}
-        <ColorModeButton className={clsx(styles.icon, styles.sun)} />
+        {/* Light/dark switch (issue 0012), same component as in the navbar. */}
+        <ColorModeButton className={clsx(styles.icon, styles.colorMode)} />
       </div>
     </footer>
   );

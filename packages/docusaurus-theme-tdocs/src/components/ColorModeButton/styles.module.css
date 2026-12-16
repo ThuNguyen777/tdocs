@@ -11,6 +11,12 @@
   cursor: pointer;
 }
 
+/* `data-theme` is on <html> before the first paint; without JavaScript there is none and the page is light. */
+html:not([data-theme='dark']) .moon,
+html[data-theme='dark'] .sun {
+  display: none;
+}
+
 .button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);

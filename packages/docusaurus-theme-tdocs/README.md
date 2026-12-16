@@ -3,7 +3,7 @@
 The TDocs look for [Docusaurus](https://docusaurus.io) 3.10: one set of design tokens drives the docs pages and a
 self-hosted [Scalar](https://scalar.com) API page.
 
-- Docs shell: full-width frame, navbar with local search and a light/dark switch, footer, sidebar with 42 outline icons,
+- Docs shell: full-width frame, navbar with local search and a light/dark switch (on phones too), footer, sidebar with 43 outline icons,
   right rail with *On this page* and *Related* links, template-drawn scrollbars.
 - MDX content blocks, usable without an import: `Callout`, `CardGrid` + `Card`, `Steps` + `Step`, `ButtonRow` + `Button`,
   `GitHubButton`.
@@ -18,8 +18,10 @@ Example site and tests: [github.com/ThuNguyen777/tdocs](https://github.com/ThuNg
 
 ```sh
 npm install docusaurus-theme-tdocs @docusaurus/core@3.10.2 @docusaurus/preset-classic@3.10.2 \
-  @docusaurus/theme-common@3.10.2 @docusaurus/plugin-content-docs@3.10.2 @docusaurus/theme-mermaid@3.10.2 \
+  @docusaurus/theme-common@3.10.2 @docusaurus/plugin-content-docs@3.10.2 \
   @docusaurus/faster@3.10.2 react@19.3.0 react-dom@19.3.0
+# for Mermaid diagrams, which are on by default (or set `mermaid: false` in the preset):
+npm install @docusaurus/theme-mermaid@3.10.2
 # only for the API page:
 npm install @scalar/docusaurus@0.8.40 @scalar/api-reference@1.69.0
 ```
@@ -63,9 +65,9 @@ export default config;
 |---|---|---|---|
 | classic options (`docs`, `blog`, `pages`, `sitemap`, `theme`, …) | as `@docusaurus/preset-classic` | classic's | Passed to classic unchanged, except `theme.customCss` |
 | `theme.customCss` | path or list of paths | none | Your CSS, loaded **after** the theme CSS so your token values win |
-| `githubUrl` | string | none | Repository link in the footer and on `<GitHubButton>`; left out or blank: no link |
+| `githubUrl` | string | none | Repository link in the footer and on `<GitHubButton>`: a full `http(s)://` address; left out or blank: no link |
 | `search` | object or `false` | `{}` | Options of `@easyops-cn/docusaurus-search-local`; `false` for no search |
-| `mermaid` | boolean | `true` | Mermaid diagrams (adds ~660 KB of JavaScript to every page); also set `markdown.mermaid` |
+| `mermaid` | boolean | `true` | Mermaid diagrams (adds ~660 KB of JavaScript to every page); needs `@docusaurus/theme-mermaid`, also set `markdown.mermaid` |
 | `api` | `{route, spec, sidebarIcons?, configuration?}` | none | The API page. `spec` is one OpenAPI file (bundle multi-file documents first); `sidebarIcons` maps a sidebar row (`tag/<slug>`) to an icon name; `configuration` goes to Scalar |
 
 A wrong option name or type stops the build and names the option. The names are a contract: from 0.1.0 they are only
@@ -102,7 +104,8 @@ and navbar links stay in your own config and `static/` folder.
 ## Sidebar icons
 
 Give a sidebar item `className: 'sidebar-icon--<name>'`, where `<name>` is a file in [`src/icons/`](src/icons/)
-(`home`, `book-open`, `code`, `database`, `user`, …). An unknown name draws no icon.
+(`home`, `book-open`, `code`, `database`, `user`, …). An unknown name draws no icon. Icons are for pages, at any depth; a
+group shows none.
 
 ## Customising a component
 

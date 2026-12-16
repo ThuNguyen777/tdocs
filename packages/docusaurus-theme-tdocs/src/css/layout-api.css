@@ -269,27 +269,27 @@ html.plugin-scalar-api-reference body {
 
 .scalar-app.scalar-api-reference section[id*='/GET/'] .operation-title::before {
   content: 'GET';
-  background-color: var(--method-color-get);
+  background-color: var(--badge-method-bg-get);
 }
 
 .scalar-app.scalar-api-reference section[id*='/POST/'] .operation-title::before {
   content: 'POST';
-  background-color: var(--method-color-post);
+  background-color: var(--badge-method-bg-post);
 }
 
 .scalar-app.scalar-api-reference section[id*='/PUT/'] .operation-title::before {
   content: 'PUT';
-  background-color: var(--method-color-put);
+  background-color: var(--badge-method-bg-put);
 }
 
 .scalar-app.scalar-api-reference section[id*='/PATCH/'] .operation-title::before {
   content: 'PATCH';
-  background-color: var(--method-color-patch);
+  background-color: var(--badge-method-bg-patch);
 }
 
 .scalar-app.scalar-api-reference section[id*='/DELETE/'] .operation-title::before {
   content: 'DELETE';
-  background-color: var(--method-color-delete);
+  background-color: var(--badge-method-bg-delete);
 }
 
 .scalar-app.scalar-api-reference .operation-description p {
@@ -305,7 +305,8 @@ html.plugin-scalar-api-reference body {
 
 /* ------------------------------------------------------------------ detail cards (left column) */
 
-.scalar-app.scalar-api-reference .operation-details > div:has(> h4) {
+/* Parameters and responses have their heading as a direct child; the request body has its own class and a deeper heading. */
+.scalar-app.scalar-api-reference .operation-details > :is(div:has(> h4), .request-body) {
   margin-top: 0;
   padding: var(--api-card-padding);
   border: var(--card-border);
@@ -313,11 +314,19 @@ html.plugin-scalar-api-reference body {
   background-color: var(--card-bg);
 }
 
-.scalar-app.scalar-api-reference .operation-details > div:has(> h4) ~ div:has(> h4) {
+.scalar-app.scalar-api-reference .operation-details > :is(div:has(> h4), .request-body) ~ :is(div:has(> h4), .request-body) {
   margin-top: var(--api-card-gap);
 }
 
-.scalar-app.scalar-api-reference .operation-details > div > h4 {
+/* Scalar draws the + / − of a foldable row 25px to the left of its text: on the card's border. A list that has them moves
+   in by the room they need; a list without them keeps its text under the heading. */
+.scalar-app.scalar-api-reference .operation-details > div > ul:has(.schema-glyph),
+.scalar-app.scalar-api-reference .operation-details .request-body-schema:has(.schema-glyph) {
+  padding-inline-start: var(--space-24);
+}
+
+.scalar-app.scalar-api-reference .operation-details > div > h4,
+.scalar-app.scalar-api-reference .request-body-header h4 {
   margin-top: 0;
   font-size: var(--type-panel-heading-size);
   line-height: var(--type-panel-heading-lh);

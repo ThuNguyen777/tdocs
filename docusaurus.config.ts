@@ -84,7 +84,7 @@ const config: Config = {
   ],
 
   themeConfig: {
-    // Light and dark (issue 0012): the first visit follows the OS, the sun buttons switch, Docusaurus remembers.
+    // Light and dark (issue 0012): the first visit follows the OS, the sun/moon buttons switch, Docusaurus remembers.
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,

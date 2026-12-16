@@ -246,8 +246,8 @@ const noAvatarAndSunGeometry = async (page: Page) => {
   await hydrated(page);
   // A1: no right-side item reads exactly "N".
   await expect(rightItems(page).getByText('N', {exact: true})).toHaveCount(0);
-  // A2: the search box is the only right-side item holding a <kbd>; the first icon outside it is the sun.
-  const sunIcon = page.locator('.navbar__items--right > :not(:has(kbd)) svg').first();
+  // A2: the search box is the only right-side item holding a <kbd>; the first icon shown outside it is the sun (the moon in dark mode).
+  const sunIcon = page.locator('.navbar__items--right > :not(:has(kbd)) svg:visible').first();
   const s = await rect(sunIcon);
   expect({w: s.width, h: s.height}).toEqual({w: 20, h: 20});
   // Issue 0012: the sun is the colour-mode button.
@@ -275,7 +275,7 @@ test('S6 fidelity: the navbar sun sits on a 34px pale circle and uses the primar
   // Measured on the mockup: circle #F6F8FB = rgb(246, 248, 251), centred on the icon — Ø 38 measured, 34 since the user shrank the cluster;
   // sun stroke near-black → --color-text-primary #0F172A = rgb(15, 23, 42); chip text → --color-text-secondary rgb(92, 103, 140) / 600.
   const holder = page.locator('.navbar__items--right > :not(:has(kbd)):has(svg)').first();
-  const icon = await rect(holder.locator('svg'));
+  const icon = await rect(holder.locator('svg:visible'));
   const circle = await holder.evaluate((el) => {
     const s = getComputedStyle(el, '::before');
     const r = el.getBoundingClientRect();

@@ -108,8 +108,8 @@ const packIcons = () =>
     .map((file) => file.slice(0, -'.svg'.length))
     .sort();
 
-test('0026 A2: the pack holds the 42 outline icons (the folder is read, not trusted)', () => {
-  assert.equal(packIcons().length, 42);
+test('0026 A2: the pack holds the 43 outline icons (the folder is read, not trusted)', () => {
+  assert.equal(packIcons().length, 43);
 });
 
 test('0026 A2: every icon of the pack has exactly one sidebar rule pointing at its own file', () => {
@@ -123,6 +123,21 @@ test('0026 A2: every icon of the pack has exactly one sidebar rule pointing at i
     if (rules.get(name) !== `../icons/${name}.svg`) return [`${name}: rule points at ${rules.get(name)}`];
     return [];
   });
+  assert.deepEqual(problems, []);
+});
+
+// Added to the owner's pack on 2026-12-16 for the light/dark button, where it takes turns with the sun.
+test('moon is drawn like sun: same box, 1.8 outline, round ends, the colour of the text', () => {
+  const [moon, sun] = ['moon', 'sun'].map((name) => readFileSync(join(iconsDir, `${name}.svg`), 'utf8'));
+  assert.equal(moon.split('>')[0], sun.split('>')[0]);
+  const outline = (svg) => [...svg.matchAll(/ ((?:stroke|fill)[\w-]*="[^"]*")/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(outline(moon))].sort(), [...new Set(outline(sun))].sort());
+});
+
+test('every icon of the pack can be named in `related:` of a page', () => {
+  const source = readFileSync(join(iconsDir, '..', 'components', 'RelatedLinks', 'icons.ts'), 'utf8');
+  const imported = new Map([...source.matchAll(/import (\w+) from '\.\.\/\.\.\/icons\/([\w-]+)\.svg'/g)].map((m) => [m[2], m[1]]));
+  const problems = packIcons().filter((name) => !imported.has(name) || !source.includes(`  '${name}': ${imported.get(name)},`));
   assert.deepEqual(problems, []);
 });
 

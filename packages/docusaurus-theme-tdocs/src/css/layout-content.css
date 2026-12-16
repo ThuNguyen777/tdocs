@@ -133,6 +133,23 @@
   color: var(--color-text-body);
 }
 
+/* ----------------------------------------------------------------- code blocks */
+
+/*
+ * The syntax theme (`themeConfig.prism`, the project's choice) writes its own background into the HTML as an inline
+ * style, next to the colours of the code: a purple-grey block on the dark page, and not the code colour of the API page.
+ * Only `!important` beats an inline style. The variable also paints the block's copy button.
+ */
+.theme-code-block {
+  --prism-background-color: var(--code-block-bg) !important;
+  /* Highlighted lines: Docusaurus' default is a dark grey for dark syntax themes, under dark text in light mode (1.36 : 1). */
+  --docusaurus-highlighted-code-line-bg: var(--code-block-line-highlight-bg);
+}
+
+.theme-code-block .prism-code {
+  background-color: var(--code-block-bg) !important;
+}
+
 /* ------------------------------------------------------------ previous / next */
 
 /* Infima leaves these cards transparent, so at the bottom of the page the illustration showed straight through them. */
@@ -161,7 +178,9 @@
   padding-left: var(--space-16);
 }
 
-.theme-doc-toc-desktop .table-of-contents li + li {
+/* `li > ul`: the sub-entries of a section keep the same distance to it as to each other. */
+.theme-doc-toc-desktop .table-of-contents li + li,
+.theme-doc-toc-desktop .table-of-contents li > ul {
   margin-top: var(--toc-item-gap);
 }
 
@@ -171,4 +190,8 @@
  */
 .theme-doc-toc-desktop .table-of-contents__link {
   color: var(--toc-item-color);
+}
+
+.theme-doc-toc-desktop .table-of-contents__link:hover {
+  color: var(--color-brand-800);
 }

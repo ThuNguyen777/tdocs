@@ -245,6 +245,7 @@
   --search-hint-reserve: 44px;                     /* room kept free on the right of the input for the hint or the clear button */
   --search-kbd-radius: var(--radius-xs);
   --search-kbd-padding: 2px 6px;                   /* gives the mock's 33 × 23 chip at 12px text */
+  --search-hit-active-color: var(--color-text-inverse);   /* text of the selected suggestion, on its --color-brand-800 fill */
 
   --sidebar-group-color: var(--color-text-primary);
   --sidebar-item-color: #5E6D88;                   /* spec — measurement too thin to override */
@@ -321,6 +322,13 @@
   --btn-dark-color: var(--color-text-inverse);
 
   --badge-method-bg: var(--color-brand-600);
+  /* One fill per method, under white text. Light mode keeps the colour of the sidebar label; dark mode has its own deep
+     fills, because there --method-color-* turns light to be read as text. */
+  --badge-method-bg-get: var(--badge-method-bg);
+  --badge-method-bg-post: var(--method-color-post);
+  --badge-method-bg-put: var(--method-color-put);
+  --badge-method-bg-patch: var(--method-color-patch);
+  --badge-method-bg-delete: var(--method-color-delete);
   --badge-method-color: var(--color-text-inverse);
   --badge-method-radius: var(--radius-sm);
   --badge-method-padding: 11px 20px;               /* gives the mock's 77 × 41 box at 18px/700 */
@@ -344,6 +352,7 @@
   --code-block-header-bg: var(--color-code-header-bg);
   --code-block-border: 1px solid var(--color-border-soft);
   --code-block-radius: var(--radius-sm);
+  --code-block-line-highlight-bg: var(--color-brand-100);   /* spec — no highlighted line in the mock */
 
   /* API reference page (issue 0016) — measured on the API mockup */
   --api-columns: minmax(0, 521fr) minmax(0, 395fr);   /* parameters column : examples column */

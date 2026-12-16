@@ -1,6 +1,6 @@
 # Icons
 
-The template's icon pack: 42 outline icons plus `brand-mark.svg`.
+The template's icon pack: 43 outline icons plus `brand-mark.svg`.
 
 - 24 × 24 viewBox, outline, `stroke-width="1.8"`, round caps and joins, `stroke="currentColor"`.
 - Colour comes from the text next to the icon (`color: var(--icon-color)` / `var(--icon-color-active)`).

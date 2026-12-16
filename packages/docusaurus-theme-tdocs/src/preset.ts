@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import classicModule from '@docusaurus/preset-classic';
 import type {Options as ClassicOptions} from '@docusaurus/preset-classic';
 import type {LoadContext, PluginConfig, Preset} from '@docusaurus/types';
-import {validatePresetOptions, type PresetOptions} from './options.ts';
+import {mermaidTheme, validatePresetOptions, type PresetOptions} from './options.ts';
 
 export type {PresetOptions} from './options.ts';
 
@@ -24,12 +24,12 @@ const classic = ((classicModule as unknown as {default?: unknown}).default ?? cl
 
 export default function presetTdocs(context: LoadContext, options: PresetOptions = {}): Preset {
   validatePresetOptions(options);
-  const {search, mermaid = true, api, githubUrl, theme, ...classicOptions} = options;
+  const {search, mermaid, api, githubUrl, theme, ...classicOptions} = options;
   const {customCss, ...classicTheme} = (theme ?? {}) as NonNullable<ClassicOptions['theme']>;
   const base = classic(context, {...classicOptions, theme: classicTheme});
   const themes: PluginConfig[] = [
     ...(base.themes ?? []),
-    ...(mermaid ? [require.resolve('@docusaurus/theme-mermaid')] : []),
+    ...mermaidTheme(mermaid, require.resolve),
     ...(search === false ? [] : [[require.resolve('@easyops-cn/docusaurus-search-local'), search ?? {}] as PluginConfig]),
     [join(here, 'index.js'), {customCss, githubUrl}] as PluginConfig,
   ];

@@ -75,7 +75,7 @@
 }
 
 /* Mockup box gap GitHub → sun is ~35px; nearest step on the spacing scale. */
-.sun {
+.colorMode {
   margin-left: var(--space-32);
 }
 

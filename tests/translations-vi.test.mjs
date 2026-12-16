@@ -47,6 +47,7 @@ test('the scan finds the template ids written in the source', () => {
     'theme.footer.github',
     'theme.footer.navAriaLabel',
     'theme.scalarApiReference.loadFailed',
+    'theme.scalarApiReference.loading',
   ];
   const ids = usedIds();
   assert.deepEqual(expected.filter((id) => !ids.has(id)), []);

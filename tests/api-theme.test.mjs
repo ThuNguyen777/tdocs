@@ -19,13 +19,21 @@ const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // ---------------------------------------------------------------- template look defaults (M5, M6)
 
-test('M6: sidebar search, models, download link, developer tools and toolbar are off by default', () => {
+test('M6: sidebar search, models, download link and developer tools are off by default', () => {
   const c = withTemplateDefaults(undefined);
   assert.equal(c.hideSearch, true);
   assert.equal(c.hideModels, true);
   assert.equal(c.documentDownloadType, 'none');
   assert.equal(c.showDeveloperTools, 'never');
-  assert.equal(c.showToolbar, 'never');
+});
+
+// `showToolbar` is the old name of `showDeveloperTools`. Scalar 1.69.0 warns in the console when it gets one and lets it
+// overwrite the new name, so sending both also switched off a project's own `showDeveloperTools`.
+test('the deprecated showToolbar is not sent, and a project can switch the developer tools on', () => {
+  assert.equal('showToolbar' in withTemplateDefaults(undefined), false);
+  const c = withTemplateDefaults({showDeveloperTools: 'always'});
+  assert.equal(c.showDeveloperTools, 'always');
+  assert.equal('showToolbar' in c, false);
 });
 
 test('M5: code samples keep exactly curl, fetch, requests and Go native, curl first', () => {

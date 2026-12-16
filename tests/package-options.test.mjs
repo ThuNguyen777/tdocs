@@ -14,7 +14,7 @@ import {importTs} from './helpers/import-ts.mjs';
 const siteDir = fileURLToPath(new URL('..', import.meta.url));
 const packageDir = join(siteDir, 'packages', 'docusaurus-theme-tdocs');
 const SRC = 'packages/docusaurus-theme-tdocs/src';
-const {validateThemeOptions, validatePresetOptions} = await importTs(`${SRC}/options.ts`);
+const {validateThemeOptions, validatePresetOptions, mermaidTheme} = await importTs(`${SRC}/options.ts`);
 const {browsersWithoutCascadeLayers, checkCascadeLayerTargets} = await importTs(`${SRC}/cascadeLayers.ts`);
 const {default: themeTdocs} = await importTs(`${SRC}/index.ts`);
 const {default: presetTdocs} = await importTs(`${SRC}/preset.ts`);
@@ -60,6 +60,14 @@ test('theme options: githubUrl of the wrong type stops the build, naming the opt
   assert.throws(() => validateThemeOptions({githubUrl: 42}), {message: /option `githubUrl` must be a string/});
 });
 
+// Issue 2026-12-16-FE-package-peers-readme-audit: without a scheme the browser reads it as a page of the docs site.
+test('theme options: a githubUrl that is not an http(s) address stops the build, naming the option and the value', () => {
+  for (const githubUrl of ['github.com/org/repo', '/org/repo', 'git@github.com:org/repo.git', 'javascript:alert(1)', 'https://']) {
+    assert.throws(() => validateThemeOptions({githubUrl}), (error) => error.message.includes('option `githubUrl`') && error.message.includes(githubUrl), githubUrl);
+  }
+  assert.equal(validateThemeOptions({githubUrl: 'http://git.example.test:8080/o/r'}).githubUrl, 'http://git.example.test:8080/o/r');
+});
+
 test('theme options: options that are not an object stop the build', () => {
   assert.throws(() => validateThemeOptions('https://github.com/x'), {message: /docusaurus-theme-tdocs: options must be an object/});
   assert.throws(() => validateThemeOptions(['./a.css']), {message: /docusaurus-theme-tdocs: options must be an object/});
@@ -101,6 +109,33 @@ test('preset: search false and mermaid false leave them out; theme.customCss and
   assert.deepEqual(theme[1], {customCss: './brand.css', githubUrl: 'https://github.com/o/r'});
 });
 
+const notFound = (name) => Object.assign(new Error(`Cannot find module '${name}'\nRequire stack:\n- preset.js`), {code: 'MODULE_NOT_FOUND'});
+
+test('preset: Mermaid on but not installed stops the build, naming the package and the way out', () => {
+  const resolve = (name) => { throw notFound(name); };
+  assert.throws(() => mermaidTheme(undefined, resolve), {
+    message: /^docusaurus-theme-tdocs\/preset: .*@docusaurus\/theme-mermaid.*`mermaid: false`/,
+  });
+  assert.throws(() => mermaidTheme(true, resolve), {message: /@docusaurus\/theme-mermaid/});
+});
+
+test('preset: with mermaid false the package is not even looked for', () => {
+  assert.deepEqual(mermaidTheme(false, (name) => { throw notFound(name); }), []);
+});
+
+test('preset: another error while looking for Mermaid is passed on as it is', () => {
+  const broken = Object.assign(new Error('Invalid package config'), {code: 'ERR_INVALID_PACKAGE_CONFIG'});
+  assert.throws(() => mermaidTheme(true, () => { throw broken; }), (error) => error === broken);
+});
+
+test('Mermaid is an optional peer, in the manifest and in the lockfile', () => {
+  const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
+  const locked = JSON.parse(readFileSync(join(siteDir, 'package-lock.json'), 'utf8')).packages['packages/docusaurus-theme-tdocs'];
+  assert.equal(manifest.peerDependencies['@docusaurus/theme-mermaid'], '3.10.2');
+  assert.deepEqual(manifest.peerDependenciesMeta['@docusaurus/theme-mermaid'], {optional: true});
+  assert.deepEqual(locked.peerDependenciesMeta, manifest.peerDependenciesMeta);
+});
+
 test('preset: api adds the API plugin with its options', () => {
   const {plugins} = presetTdocs(context(), {api: {route: '/api', spec: 'openapi/a.yaml'}});
   const api = plugins.find((p) => Array.isArray(p) && String(p[0]).includes('scalar-api-reference'));
@@ -130,7 +165,7 @@ test('githubUrl reaches the page through the plugin global data; no option → n
 test('labels ship with the package: Vietnamese and the English search placeholder, nothing for other locales', async () => {
   const messages = (locale) => themeTdocs(context({i18n: {currentLocale: locale}}), {}).getDefaultCodeTranslationMessages();
   const vi = await messages('vi');
-  assert.equal(Object.keys(vi).length, 9);
+  assert.equal(Object.keys(vi).length, 10);
   assert.equal(vi['theme.docs.toc.title'], 'Trên trang này');
   assert.equal(vi['theme.SearchBar.label'], 'Tìm trong tài liệu…');
   assert.deepEqual(await messages('en'), {'theme.SearchBar.label': 'Search documentation…'});
@@ -192,7 +227,7 @@ test('the CHANGELOG has an entry for the version in package.json', () => {
 test('the manifest carries name, version, licence, author, repository and the files to publish', () => {
   const pkg = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'docusaurus-theme-tdocs');
-  assert.equal(pkg.version, '0.1.0');
+  assert.equal(pkg.version, '0.2.0');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.author, 'Roy Nguyen');
   assert.equal(pkg.private, undefined);

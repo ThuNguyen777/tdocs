@@ -25,6 +25,7 @@ import LinkIcon from '../../icons/link.svg';
 import LockIcon from '../../icons/lock.svg';
 import MenuIcon from '../../icons/menu.svg';
 import MinusIcon from '../../icons/minus.svg';
+import MoonIcon from '../../icons/moon.svg';
 import NetworkIcon from '../../icons/network.svg';
 import PlayCircleIcon from '../../icons/play-circle.svg';
 import PlusIcon from '../../icons/plus.svg';
@@ -71,6 +72,7 @@ export const ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   'lock': LockIcon,
   'menu': MenuIcon,
   'minus': MinusIcon,
+  'moon': MoonIcon,
   'network': NetworkIcon,
   'play-circle': PlayCircleIcon,
   'plus': PlusIcon,

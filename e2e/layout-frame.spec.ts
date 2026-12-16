@@ -301,7 +301,7 @@ test('A7: GitHub link from config opens a new tab; the sun is the colour-mode bu
   const githubIcon = (await github.locator('svg').boundingBox())!;
   expect({w: githubIcon.width, h: githubIcon.height}).toEqual({w: 24, h: 24});
 
-  const sun = page.locator('footer.footer svg').last();
+  const sun = page.locator('footer.footer svg:visible').last();
   const sunBox = (await sun.boundingBox())!;
   expect({w: sunBox.width, h: sunBox.height}).toEqual({w: 24, h: 24});
   expect(await sun.evaluate((el) => el.closest('button')?.getAttribute('aria-label'))).toMatch(/^Switch to (dark|light) mode$/);

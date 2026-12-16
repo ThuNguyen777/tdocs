@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {expect, test, type Locator, type Page} from '@playwright/test';
 
 // Issue 0012: the navbar and footer suns switch light ↔ dark; first visit follows the OS; the choice is remembered.
@@ -23,6 +25,69 @@ const expectMode = async (page: Page, mode: 'light' | 'dark', button?: Locator) 
   await expect(html(page)).toHaveAttribute('data-theme', mode);
   if (button) await expect(button).toHaveAttribute('aria-label', mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
 };
+
+/** Which icons of the pack a button shows: the length of every visible outline, compared with the pack's own files. */
+const shownIcons = (button: Locator) => {
+  const outlines = Object.fromEntries(
+    ['sun', 'moon'].map((name) => {
+      const svg = readFileSync(join(process.cwd(), 'packages', 'docusaurus-theme-tdocs', 'src', 'icons', `${name}.svg`), 'utf8');
+      return [name, / d="([^"]+)"/.exec(svg)![1]];
+    }),
+  );
+  return button.evaluate((el, files) => {
+    const length = (d: string) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      return path.getTotalLength();
+    };
+    return [...el.querySelectorAll('svg')]
+      .filter((svg) => svg.getBoundingClientRect().width > 0)
+      .map((svg) => {
+        const drawn = length(svg.querySelector('path')!.getAttribute('d')!);
+        return Object.keys(files).find((name) => Math.abs(length(files[name]) - drawn) < 0.5) ?? `unknown (${drawn})`;
+      });
+  }, outlines);
+};
+
+// Issue 2026-12-16-FE-layout-mobile-color-mode: the icon says which mode is on.
+for (const [mode, icon] of [['light', 'sun'], ['dark', 'moon']] as const) {
+  test.describe(`icon, OS ${mode}`, () => {
+    test.use({colorScheme: mode});
+
+    test(`in ${mode} mode both buttons show the ${icon} and nothing else`, async ({page}) => {
+      await open(page);
+      expect(await shownIcons(navbarSun(page))).toEqual([icon]);
+      expect(await shownIcons(footerSun(page))).toEqual([icon]);
+    });
+
+    test(`the ${icon} is there before React has run`, async ({page}) => {
+      await page.route('**/assets/js/**', (route) => route.abort());
+      await page.goto(INTRO);
+      await expect(html(page)).toHaveAttribute('data-theme', mode);
+      expect(await shownIcons(page.locator('.navbar__items--right > button'))).toEqual([icon]);
+      expect(await shownIcons(page.locator('footer.footer button'))).toEqual([icon]);
+    });
+  });
+}
+
+test.describe('icon, JavaScript off', () => {
+  test.use({colorScheme: 'dark', javaScriptEnabled: false});
+  test('the page is light, so the sun shows, alone', async ({page}) => {
+    await page.goto(INTRO);
+    await expect(html(page)).not.toHaveAttribute('data-theme', 'dark');
+    const icons = page.locator('.navbar__items--right > button svg');
+    await expect(icons.filter({has: page.locator('circle')})).toBeVisible(); // only the sun has a circle
+    await expect(page.locator('.navbar__items--right > button svg:visible')).toHaveCount(1);
+  });
+});
+
+test('pressing the button changes the icon with the mode', async ({page}) => {
+  await page.emulateMedia({colorScheme: 'light'});
+  await open(page);
+  await navbarSun(page).click();
+  await expectMode(page, 'dark');
+  expect([await shownIcons(navbarSun(page)), await shownIcons(footerSun(page))]).toEqual([['moon'], ['moon']]);
+});
 
 test.describe('first visit, OS dark', () => {
   test.use({colorScheme: 'dark'});
@@ -104,9 +169,8 @@ test.describe('first visit, OS light', () => {
     await page.locator('.navbar__toggle').click();
     await expect(page.locator('.navbar-sidebar')).toBeVisible();
     await expect(page.locator('[class*="toggleButton"]')).toHaveCount(0);
-    // Fresh page with the menu closed, then the footer sun (the navbar sun is hidden below 997px).
+    // Fresh page with the menu closed, then the footer button.
     await open(page);
-    await expect(navbarSun(page)).toBeHidden();
     await footerSun(page).click();
     await expectMode(page, 'dark');
   });

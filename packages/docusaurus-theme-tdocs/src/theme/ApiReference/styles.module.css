@@ -1,0 +1,22 @@
+/* As tall as the window under the navbar, so the footer starts below the first screen and is not pushed out of it when
+   Scalar draws. (Leaving room for the footer would keep it in view, and it would still jump.) */
+.page {
+  min-height: calc(100vh - var(--navbar-height));
+}
+
+/* Out of the flow: the message disappearing moves nothing. */
+.loading {
+  position: absolute;
+  margin: 0;
+  padding: var(--layout-padding-content);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  color: var(--color-text-secondary);
+}
+
+/* Scalar lays out, scrolls to the linked operation and focuses it while the reader cannot see it yet. Transparent rather
+   than `display: none` (it needs real sizes) or `visibility: hidden` (a hidden element cannot take the focus). */
+.drawing {
+  opacity: 0;
+  pointer-events: none;
+}

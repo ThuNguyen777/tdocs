@@ -1,13 +1,21 @@
 /*
  * Layout: docs sidebar (issue 0007). CSS only — every DocSidebar* / DocSidebarItem* component is Unsafe to swizzle.
  * Only 0 and 1px literals.
+ *
+ * Two kinds of row, at any depth (e2e/sidebar-levels.spec.ts): the title of a top-level group, and everything else —
+ * a page, or a group inside a group.
  */
 
-.theme-doc-sidebar-container {
+/* The phone menu holds the same rows. */
+.theme-doc-sidebar-container,
+.navbar-sidebar {
   --ifm-menu-color: var(--sidebar-item-color);
   --ifm-menu-color-active: var(--sidebar-item-color-active);
   --ifm-menu-color-background-active: var(--sidebar-item-bg-active);
   --ifm-menu-color-background-hover: var(--sidebar-item-bg-hover);
+}
+
+.theme-doc-sidebar-container {
   border-right: 1px solid var(--color-border-soft);
   background-color: var(--color-bg-sidebar);
 }
@@ -26,7 +34,8 @@
 
 /* ------------------------------------------------------------ group titles */
 
-.theme-doc-sidebar-item-category-level-1 + .theme-doc-sidebar-item-category-level-1 {
+.theme-doc-sidebar-item-category-level-1:not(:first-child),
+.theme-doc-sidebar-item-category-level-1 + .theme-doc-sidebar-item-link-level-1 {
   margin-top: var(--space-20);
 }
 
@@ -39,11 +48,26 @@
 .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link,
 .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link:hover {
   padding: 0 var(--space-6);
-  cursor: default;
   font-size: var(--type-section-label-size);
   line-height: var(--type-section-label-lh);
   font-weight: var(--type-section-label-weight);
   color: var(--sidebar-group-color);
+}
+
+/* A title that neither folds nor opens a page is plain text: Docusaurus gives it no `href`. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link:not([href]) {
+  cursor: default;
+}
+
+/* Docusaurus marks the row `--active` only when the open page is the group's own page. The row has no pill, so its title
+   carries the colour. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible--active > .menu__link {
+  color: var(--sidebar-item-color-active);
+}
+
+/* The arrow button of a group that has its own page: no taller than the title. */
+.theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__caret {
+  padding-block: 0;
 }
 
 /* ------------------------------------------------------------------ items */
@@ -53,15 +77,20 @@
   padding-left: 0;
 }
 
-.theme-doc-sidebar-item-link-level-2 {
+/* Pages inside a group inside a group: one step in. */
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1) > .menu__list {
+  margin-top: 0;
+  padding-left: var(--space-16);
+}
+
+/* The rows touch: the space between two labels is part of the rows, so there is no dead strip between them. */
+.menu__list .menu__list > .menu__list-item,
+.theme-doc-sidebar-item-link-level-1 + .theme-doc-sidebar-item-link-level-1 {
   margin-top: 0;
 }
 
-.theme-doc-sidebar-item-link-level-2:not(:first-child) {
-  margin-top: 0;
-}
-
-.theme-doc-sidebar-item-link-level-2 > .menu__link {
+.theme-doc-sidebar-item-link > .menu__link,
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1) > .menu__list-item-collapsible > .menu__link {
   align-items: flex-start;
   box-sizing: border-box;
   gap: var(--sidebar-item-gap);
@@ -74,11 +103,28 @@
   font-weight: var(--type-ui-weight);
 }
 
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1) > .menu__list-item-collapsible {
+  border-radius: var(--sidebar-item-radius);
+}
+
+/* Infima greens every group around the open page; only the open page is marked (issue 0018 does the same on /api). */
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1)
+  > .menu__list-item-collapsible:not(.menu__list-item-collapsible--active)
+  > .menu__link {
+  color: var(--sidebar-item-color);
+}
+
+/* A nested group whose own page is open is the open page: it gets the pill, which Infima draws in the hover colour. */
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1) > .menu__list-item-collapsible--active {
+  background-color: var(--sidebar-item-bg-active);
+}
+
 /* The icon: a mask over the link's own text colour, so it turns green with the active item.
    The box is always there, so every label starts in the same column (issue 0026, Q1). Until an icon rule below sets
    its file, the mask hides the whole box: an item with no icon class, or naming an icon that is not in the pack,
-   paints nothing instead of a filled square. */
-.theme-doc-sidebar-item-link-level-2 > .menu__link::before {
+   paints nothing instead of a filled square. A group inside a group gets the empty box only: icons are for pages. */
+.theme-doc-sidebar-item-link > .menu__link::before,
+.theme-doc-sidebar-item-category:not(.theme-doc-sidebar-item-category-level-1) > .menu__list-item-collapsible > .menu__link::before {
   content: '';
   flex: none;
   width: var(--sidebar-icon-size);
@@ -225,6 +271,10 @@
 
 .sidebar-icon--minus > .menu__link::before {
   mask-image: url('../icons/minus.svg');
+}
+
+.sidebar-icon--moon > .menu__link::before {
+  mask-image: url('../icons/moon.svg');
 }
 
 .sidebar-icon--plus > .menu__link::before {
